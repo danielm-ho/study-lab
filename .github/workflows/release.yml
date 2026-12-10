@@ -1,8 +1,12 @@
 name: Release ZIP
 
-# Publishing a Release on GitHub (Releases > Draft a new release) runs the
-# full quality gate on the example lab, builds study-lab.zip and attaches it.
+# Two ways to publish a release, both ending with study-lab.zip attached:
+#   - push a tag like v1.9.1: this workflow creates the release itself
+#   - publish a Release on GitHub (Releases > Draft a new release)
+# Either way it first runs the full quality gate on the example lab.
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
   workflow_dispatch:
@@ -36,11 +40,19 @@ jobs:
       - name: Build study-lab.zip
         run: zip -r study-lab.zip study-lab -x "study-lab/.git/*" "study-lab/.github/*" "*/__pycache__/*" "study-lab/gate/*"
 
-      - name: Attach the ZIP to the release
-        if: github.event_name == 'release'
+      - name: Create the release, or attach the ZIP to it
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" study-lab.zip --clobber --repo "${{ github.repository }}"
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" study-lab.zip --clobber --repo "$REPO"
+          else
+            gh release create "$TAG" study-lab.zip --repo "$REPO" --title "Study Lab ${TAG#v}" \
+              --notes "Download study-lab.zip below and upload it as a skill in your Claude settings (Claude apps), or unzip it into ~/.claude/skills/ (Claude Code). See the README for how to use it."
+          fi
 
       - name: Keep the ZIP as a run artifact (manual runs)
         if: github.event_name == 'workflow_dispatch'

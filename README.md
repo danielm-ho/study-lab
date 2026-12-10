@@ -136,7 +136,7 @@ From the folder that contains `study-lab/`:
 zip -r study-lab.zip study-lab -x "study-lab/.git/*" "study-lab/.github/*" "*/__pycache__/*" "study-lab/gate/*"
 ```
 
-Then attach `study-lab.zip` to a new GitHub Release. Or let CI do it: publish a Release on GitHub (Releases → Draft a new release, with a new tag like `v1.9.1` on `main`), and the workflow in `.github/workflows/release.yml` runs the full gate, builds the ZIP and attaches it to that release.
+Then attach `study-lab.zip` to a new GitHub Release. Or let CI do it: push a tag like `v1.9.1` (or publish a Release on GitHub with a new tag), and the workflow in `.github/workflows/release.yml` runs the full gate, builds the ZIP and publishes it on the release.
 
 ## What's next
 
