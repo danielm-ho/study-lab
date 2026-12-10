@@ -1,0 +1,1365 @@
+<title>Data Modeling Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<style>
+/* STUDY LAB TEMPLATE v1 (approved round 5 design).
+   Layout: dark "Keep in view" panel | binder strip | notebook-paper work area. One task on screen.
+   Amber = the deciding numbers only. Cobalt = actions, selection, "what changed". Green/red = verdicts, always with an icon and a word. */
+:root{
+  --panel:#121733; --panel-ink:#e9ecfb; --panel-muted:#a3abd1; --panel-line:#2a3263; --panel-dots:rgba(163,171,209,.14); --binder:#1a2147;
+  --card:#f6f7fb; --card-ink:#121733;
+  --paper:#fbfcfe; --grid:#eef2f8; --margin:#f6d0d5;
+  --surface:#ffffff; --ink:#121733; --muted:#5a6180; --line:#dfe3ee; --chip:#f0f2f8; --ink2:#3c4366;
+  --accent:#3b5bff; --accent-ink:#ffffff; --tint:#eaf0ff; --tint2:#f5f8ff;
+  --amber:#ffb547; --amber-ink:#121733; --hl:#fff3a6; --num-bg:#fff1d6;
+  --ok:#12805a; --ok-ink:#0d5f43; --ok-bg:#e3f6ee; --bad:#d0382b; --bad-ink:#9e2318; --bad-bg:#fdeeec; --hatch1:#fde9e6; --hatch2:#f9d3cd;
+  --meh:#9a5b00; --meh-ink:#7a4a00; --meh-bg:#fff4dc; --badge-ink:#ffffff;
+  --hint-bg:#fff7e6; --hint-ink:#4d3500; --hand:#b42318; --cleared:#3fd39a; --cleared-ink:#0b3b2a; --coral:#ff8f7f;
+  --shadow:0 1px 0 var(--line), 0 18px 40px -18px rgba(18,23,51,.22);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-hand:"Kalam", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --panel:#222a5e; --binder:#2a3368; --panel-line:#3a4580;
+  --paper:#0f1430; --grid:rgba(163,171,209,.08); --margin:rgba(246,208,213,.16);
+  --surface:#171d3d; --ink:#e9ecfb; --muted:#a3abd1; --line:#2a3263; --chip:#222a52; --ink2:#c9cfec;
+  --accent:#7d93ff; --accent-ink:#0a0e24; --tint:#26306a; --tint2:#1d2552;
+  --hl:rgba(125,147,255,.42); --num-bg:rgba(255,181,71,.2);
+  --ok:#3fd39a; --ok-ink:#7fe6bb; --ok-bg:#123a2c; --bad:#ff8f7f; --bad-ink:#ffb3a8; --bad-bg:#3d1b22; --hatch1:#3d1b22; --hatch2:#5a2630;
+  --meh:#ffb547; --meh-ink:#ffd08a; --meh-bg:#3a2c14; --badge-ink:#0a0e24;
+  --hint-bg:#3a2c14; --hint-ink:#ffe0ad; --hand:#ff8f7f;
+  --shadow:0 1px 0 var(--line), 0 18px 40px -18px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --panel:#222a5e; --binder:#2a3368; --panel-line:#3a4580;
+  --paper:#0f1430; --grid:rgba(163,171,209,.08); --margin:rgba(246,208,213,.16);
+  --surface:#171d3d; --ink:#e9ecfb; --muted:#a3abd1; --line:#2a3263; --chip:#222a52; --ink2:#c9cfec;
+  --accent:#7d93ff; --accent-ink:#0a0e24; --tint:#26306a; --tint2:#1d2552;
+  --hl:rgba(125,147,255,.42); --num-bg:rgba(255,181,71,.2);
+  --ok:#3fd39a; --ok-ink:#7fe6bb; --ok-bg:#123a2c; --bad:#ff8f7f; --bad-ink:#ffb3a8; --bad-bg:#3d1b22; --hatch1:#3d1b22; --hatch2:#5a2630;
+  --meh:#ffb547; --meh-ink:#ffd08a; --meh-bg:#3a2c14; --badge-ink:#0a0e24;
+  --hint-bg:#3a2c14; --hint-ink:#ffe0ad; --hand:#ff8f7f;
+  --shadow:0 1px 0 var(--line), 0 18px 40px -18px rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body)}
+button{font:inherit;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+.mono{font-family:var(--f-mono)}
+.app{display:grid;grid-template-columns:372px 26px minmax(0,1fr);min-height:100%}
+
+/* ---------- Keep in view panel ---------- */
+.rail{background:var(--panel);color:var(--panel-ink);background-image:radial-gradient(var(--panel-dots) 1px,transparent 1px);background-size:18px 18px;padding:26px 22px 24px 26px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:#3b5bff;color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px var(--f-display);flex-shrink:0}
+.brand small{display:block;font:600 12px var(--f-mono);letter-spacing:.08em;color:var(--panel-muted)}
+.brand b{font:800 17px var(--f-display)}
+.eyebrow{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--panel-muted)}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kiv-toggle{display:none}
+.kiv{display:flex;flex-direction:column;gap:16px}
+.pane{background:rgba(255,255,255,.05);border:1px solid var(--panel-line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pane h3{font-size:15px;color:#c9cfec}
+.pane p,.kiv p{font-size:15px;line-height:1.5}
+.kiv .sub{display:flex;flex-direction:column;gap:6px}
+.kiv .sub h3{font-size:15px}
+.kiv .sub p{color:#c9cfec}
+.amb{color:var(--amber);font-weight:700}
+.legend{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px;color:#c9cfec;align-items:baseline}
+.legend .mono{color:#fff}
+.tiles-wrap{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.tiles-meta{display:flex;justify-content:space-between;font-size:14px;color:var(--panel-muted)}
+.tiles{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:5px}
+.tile{height:28px;border-radius:7px;border:1px solid var(--panel-line);background:transparent;color:#8a92ba;font:700 12px var(--f-mono);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.tile.cleared{background:var(--cleared);border-color:var(--cleared);color:var(--cleared-ink)}
+.tile.current{background:#3b5bff;border-color:#3b5bff;color:#fff;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #3b5bff}
+.tile.quiz{font-size:10px;color:#c9cfec;border-color:#5d66a0}
+.tile.quiz.cleared{color:var(--cleared-ink)}
+.tile.tested{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.28) 5px 7px)}
+.rail-btn{border:1px solid var(--panel-line);background:rgba(255,255,255,.05);color:var(--panel-ink);border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:700;font-size:14px;text-align:left}
+.rail-btn:hover{border-color:#5d66a0}
+
+/* diagram pieces (on the dark panel) */
+/* ER diagrams: .dia/.ent/.link/.tri come from the ER kit in the example content; .dia also pins on phones */
+.dia{display:flex;align-items:center}
+.ent{border-radius:10px;background:var(--card);color:var(--card-ink);min-width:0;flex:0 1 auto;max-width:40%;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.ent-h{padding:6px 8px;background:#3b5bff;color:#fff;font:800 12px/1.25 var(--f-display);overflow-wrap:break-word}
+.ent-b{padding:6px 8px;font:11px/1.6 var(--f-mono);overflow-wrap:break-word}
+.link{flex:1 0 100px;position:relative;height:62px;min-width:100px}
+.link::before{content:"";position:absolute;left:0;right:0;top:30px;border-top:2px solid var(--panel-muted)}
+.link .verb{position:absolute;left:50%;top:5px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--panel-muted);white-space:nowrap}
+.link .m{position:absolute;top:37px;font:600 12px var(--f-mono);color:var(--amber-ink);background:var(--amber);border-radius:6px;padding:1px 6px}
+.link .m.l{left:2px}.link .m.r{right:2px}
+.link .ae{position:absolute;left:50%;top:62px;transform:translateX(-50%);font:12px var(--f-mono);color:var(--panel-muted);white-space:nowrap}
+.dia.has-ae{padding-bottom:16px}
+.tri{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tri .kids{display:flex;gap:10px}
+.tri .arrow{color:var(--panel-muted);font-size:18px;line-height:1}
+.pk{text-decoration:underline solid;text-underline-offset:3px;text-decoration-thickness:2px}
+.fk{text-decoration:underline dashed;text-underline-offset:3px;text-decoration-thickness:2px}
+.pk.fk{text-decoration:underline solid;border-bottom:2px dashed currentColor;text-underline-offset:2px;padding-bottom:1px}
+
+/* ---------- binder strip ---------- */
+.binder{background:var(--binder);display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:30px 0;position:sticky;top:0;height:100vh}
+.binder i{width:11px;height:11px;border-radius:50%;background:var(--paper);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+
+/* ---------- work area ---------- */
+.work{position:relative;min-width:0;padding:24px 44px 24px 64px;display:flex;flex-direction:column;gap:16px;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.work::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px solid var(--margin)}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;align-items:center}
+.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots span.done{background:var(--ok)}
+.dots span.now{width:26px;border-radius:5px;background:var(--accent)}
+.status-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.streak{display:flex;align-items:center;gap:7px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px 6px 9px;font-weight:700;font-size:14px}
+.streak svg{stroke:var(--ink)}
+.plus{font:700 12px var(--f-body);background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 7px}
+.pill{font:700 14px var(--f-body);padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.pill:hover,.ghost:hover{border-color:var(--muted)}
+.resume{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linkbtn{background:none;border:none;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.task{display:flex;flex-direction:column;gap:6px}
+.task h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08}
+.task .lead{font-size:17px;color:var(--ink2);max-width:70ch}
+.hl{padding:0 4px;background-image:linear-gradient(transparent 56%,var(--hl) 56%,var(--hl) 90%,transparent 90%);background-repeat:no-repeat;background-size:100% 100%}
+.src{display:inline-block;font:600 11px var(--f-mono);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 8px;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+.context{background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.context.dark{background:var(--panel);color:var(--panel-ink);border:none}
+.context .dia{max-width:520px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:16px;border-radius:16px;cursor:pointer;background:var(--surface);border:2px solid var(--line);box-shadow:0 1px 0 var(--line);transition:box-shadow .15s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{background:var(--tint2);border-color:var(--accent);box-shadow:0 10px 24px -12px rgba(59,91,255,.6)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.dim{opacity:.7}
+.opt:disabled{cursor:default}
+.num{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px var(--f-mono);background:var(--chip);color:var(--muted)}
+.opt.sel .num{background:var(--accent);color:var(--accent-ink)}
+.opt.right .num{background:var(--ok);color:var(--badge-ink)}
+.opt.wrong .num{background:var(--bad);color:var(--badge-ink)}
+.opt-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.opt-t b{font:800 17px/1.25 var(--f-display);overflow-wrap:anywhere}
+.opt-t span{font-size:14px;color:var(--muted)}
+.opt-t .rel{font-size:15px}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:22px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.result{flex-grow:1;min-height:260px}
+.empty{flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);text-align:center;font-size:17px}
+.empty .ph{display:flex;gap:6px}.empty .ph i{width:46px;height:30px;border:2px dashed var(--line);border-radius:6px}.empty .ph i+i{width:90px}
+.empty small{font-size:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 18px}
+.arrowto{align-self:center;font:700 22px var(--f-body);color:var(--accent);padding-top:18px}
+.tbox{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
+.tcap{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tscroll{overflow-x:auto;max-width:100%}
+table.t{border-collapse:separate;border-spacing:0;font:15px var(--f-mono);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+table.t th{text-align:left;padding:8px 12px;background:var(--chip);font-weight:600;white-space:nowrap}
+table.t td{padding:8px 12px;border-top:1px solid var(--line);white-space:nowrap;position:relative}
+table.t .new{background:var(--tint2)}
+table.t th.new{background:var(--tint)}
+table.t td.nul{color:var(--muted);font-style:italic}
+table.t td.dup{background:var(--bad-bg)}
+td.broken{background:repeating-linear-gradient(135deg,var(--hatch1) 0 7px,var(--hatch2) 7px 14px);color:var(--bad-ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--bad)}
+.tag{font:700 11px var(--f-body);background:var(--bad);color:var(--badge-ink);border-radius:999px;padding:2px 7px;margin-left:6px;position:relative}
+.keychip{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:7px;padding:1px 8px}
+.verdict{display:flex;gap:14px;align-items:flex-start}
+.badge{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;color:var(--badge-ink)}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}.badge.meh{background:var(--meh)}
+.vtext{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vtext h2{font-size:22px}
+.vtext h2.ok{color:var(--ok-ink)}.vtext h2.bad{color:var(--bad-ink)}.vtext h2.meh{color:var(--meh-ink)}
+.vtext p{font-size:17px;line-height:1.5;max-width:66ch}
+.n{background:var(--num-bg);padding:0 4px;border-radius:4px;font-weight:700}
+.hand{font:400 19px/1.25 var(--f-hand);color:var(--hand);transform:rotate(-1.5deg);align-self:flex-start;margin-top:2px}
+.notice{background:var(--hint-bg);color:var(--hint-ink);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45}
+.notice b{font-weight:700}
+.hint{background:var(--hint-bg);color:var(--hint-ink);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.actions-r{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.actions .gate{margin-left:auto}
+.gate{font-size:14px;color:var(--muted)}
+.btn{font:700 16px var(--f-body);padding:13px 20px;border-radius:12px;border:none;cursor:pointer;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 24px -10px rgba(59,91,255,.7)}
+.btn:disabled{background:var(--chip);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.ghost{font:700 16px var(--f-body);padding:13px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.key{font:600 11px var(--f-mono);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;opacity:.7}
+.rels{display:flex;flex-direction:column;gap:6px;font:16px/1.7 var(--f-mono)}
+.rels .new{background:var(--tint);border-radius:6px;padding:0 6px;align-self:flex-start}
+.rels .gone{text-decoration:line-through;color:var(--muted)}
+.prose{display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.55;max-width:70ch}
+.prose ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.srow.done{border-color:var(--ok)}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sbtn{font:700 14px var(--f-body);padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;min-height:40px}
+.sbtn:hover{border-color:var(--accent)}
+.sbtn.right{background:var(--ok-bg);border-color:var(--ok)}
+.sbtn.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.sfb{font-size:15px;margin-top:6px}
+.sfb.ok{color:var(--ok-ink)}.sfb.bad{color:var(--bad-ink)}
+
+/* builder */
+.bline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:20px var(--f-mono)}
+.bline > b{font-weight:600}
+.chipb{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px 6px;border-radius:12px;cursor:pointer;font:19px var(--f-mono);background:var(--surface);border:2px solid var(--line);transition:border-color .15s,background .15s;min-height:44px}
+.chipb:hover{border-color:var(--accent)}
+.chipb.on{background:var(--tint2);border-color:var(--accent)}
+.chipb.out{opacity:.55}
+.chipb.out .lbl{text-decoration:line-through}
+.chipb .lbl{padding-bottom:3px;border-bottom:2px solid transparent}
+.chipb .lbl.pk{text-decoration:underline solid;text-underline-offset:5px;text-decoration-thickness:2px}
+.chipb .lbl.fk{text-decoration:none;border-bottom:2px dashed currentColor}
+.chipb .lbl.pk.fk{text-decoration:underline solid;text-underline-offset:2px;border-bottom:2px dashed currentColor}
+.chipb .ctag{font:700 11px var(--f-body);letter-spacing:.04em;border-radius:999px;padding:1px 7px;background:var(--chip);color:var(--muted)}
+.chipb.on .ctag{background:var(--accent);color:var(--accent-ink)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.check{display:flex;gap:10px;font-size:16px;line-height:1.4;align-items:flex-start;border-radius:12px}
+.check.bad{background:var(--bad-bg);padding:10px 12px}
+.check .ci{width:22px;height:22px;border-radius:50%;color:var(--badge-ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.check.ok .ci{background:var(--ok)}.check.bad .ci{background:var(--bad)}
+.model{background:var(--panel);color:var(--panel-ink);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.model .rel{font:19px/1.8 var(--f-mono);background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}
+.model p{color:#c9cfec;font-size:15px}
+.hidden-model{border:2px dashed var(--line);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+
+/* quiz */
+.qbar{display:grid;grid-template-columns:repeat(var(--q,18),minmax(0,1fr));gap:3px}
+.qbar i{height:6px;border-radius:3px;background:var(--line)}
+.qbar i.ok{background:var(--ok)}.qbar i.bad{background:var(--coral)}.qbar i.now{background:var(--accent)}
+.conf{display:flex;flex-direction:column;gap:10px}
+.conf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px}
+.conf-row button{min-height:48px;border-radius:12px;background:var(--surface);font:700 16px var(--f-body);cursor:pointer}
+#conf-sure{border:2px solid var(--ink)}#conf-guess{border:2px dashed var(--muted)}
+.score{font:800 56px/1 var(--f-display)}
+.misslist{display:flex;flex-direction:column;gap:8px}
+.miss .linkbtn{white-space:nowrap}
+.miss{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+
+/* cleared card */
+.cleared-card{align-items:flex-start}
+.cleared-card .big{font:800 34px/1.1 var(--f-display)}
+.rulebox{background:var(--panel);color:var(--panel-ink);border-radius:16px;padding:16px 18px;font-size:18px;line-height:1.5;max-width:70ch}
+.rulebox small{display:block;font:600 12px var(--f-mono);letter-spacing:.1em;color:var(--amber);margin-bottom:6px}
+
+/* drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(10,14,36,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);color:var(--ink);z-index:21;padding:calc(20px + env(safe-area-inset-top,0px)) 22px 22px;display:flex;flex-direction:column;gap:14px;overflow:auto;box-shadow:-20px 0 40px rgba(0,0,0,.25)}
+.drawer-h{display:flex;justify-content:space-between;align-items:center}
+.drawer ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.5}
+
+/* animation */
+@keyframes fly{0%{transform:translateX(-200px);opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+.fly{display:inline-block;animation:fly .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes colIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.colIn{animation:colIn .3s ease-out both}
+@keyframes drop{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
+.drop{display:inline-block;animation:drop .45s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .2s ease-in-out .7s 2}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+.veil{position:absolute;inset:0;background:var(--tint2);animation:fadeOut .3s ease .85s both;pointer-events:none}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.pop{animation:pop .22s ease-out .55s both}
+.popnow{animation:pop .22s ease-out both}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,181,71,.9)}100%{box-shadow:0 0 0 12px rgba(255,181,71,0)}}
+.pulse{animation:ring .8s ease-out 0s 2}
+@keyframes sweep{from{background-size:0% 100%}to{background-size:100% 100%}}
+.sweep{animation:sweep .5s ease-out .2s both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rise{animation:rise .25s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.fade{animation:fade .15s ease-out both}
+/* teach-first: Learn card, How-to box */
+.learn{display:flex;flex-direction:column;gap:18px}
+.lsec{display:flex;flex-direction:column;gap:8px}
+.lsec > h3{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lsec .prose{max-width:72ch}
+.worked{border:2px dashed var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--tint2)}
+.worked .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.5}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start}
+.pair .cap{font-size:14px;color:var(--muted);margin-top:6px}
+.codeish{font:14px/1.6 var(--f-mono);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+.learn-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.idea{font:700 clamp(19px,2vw,22px)/1.4 var(--f-body);max-width:58ch;margin:0}
+.explain{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.6;max-width:68ch}
+.explain p{margin:0}
+.worked-h{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lsteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:ls}
+.lsteps li{counter-increment:ls;display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.45}
+.lsteps li::before{content:counter(ls);flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 13px/24px var(--f-mono);text-align:center;margin-top:1px}
+.howrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.how-l{font-weight:700;color:var(--muted)}
+.hchip{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:4px 11px}
+.harr{color:var(--accent);font-weight:700}
+.how{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.how h3{font:700 14px var(--f-body);display:flex;align-items:center;gap:8px}
+.how h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.how ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.45}
+.how.nudge{padding:10px 14px}
+.idea-again{font-size:14px;align-self:flex-start}
+.context.dark .dia{max-width:560px}
+/* celebrations: canvas overlay never takes clicks */
+.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.streak.hot{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,143,127,.22)}
+.streak.hot svg{stroke:var(--coral);fill:rgba(255,143,127,.25)}
+.milestone{font:700 12px var(--f-body);background:var(--coral);color:#2a0d08;border-radius:999px;padding:2px 8px}
+@keyframes flare{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.streak.flare{animation:flare .5s ease-out}
+@keyframes tileFill{from{background-size:0% 100%}to{background-size:100% 100%}}
+.tile.just{background:var(--panel) linear-gradient(var(--cleared),var(--cleared)) no-repeat left/100% 100%;animation:tileFill .6s ease-out .2s both}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-12deg);opacity:0}60%{transform:scale(.92) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.stamp{display:inline-block;font:800 15px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ok-ink);border:3px solid var(--ok);border-radius:10px;padding:4px 12px;animation:stamp .45s cubic-bezier(.2,.8,.2,1) both;transform:rotate(-4deg)}
+@keyframes glowOk{0%{box-shadow:0 0 0 0 rgba(63,211,154,.6)}100%{box-shadow:0 0 0 14px rgba(63,211,154,0)}}
+.badge.ok.popnow,.badge.ok.pop{animation-name:pop,glowOk;animation-duration:.22s,.9s;animation-timing-function:ease-out,ease-out}
+.fx-row{display:flex;gap:8px}
+.fx-row .rail-btn{flex:1}
+/* re-renders that are not transitions don't replay animations */
+.still *,.still *::before,.still *::after{animation:none !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+
+/* ---------- tables and lists inside the dark panel or a dark context box ---------- */
+.rail table.t,.rail .codeish,.context.dark table.t,.context.dark .codeish{color:var(--ink)}
+.context.dark .tcap,.rail .tcap{color:var(--panel-muted)}
+.rail table.t{font-size:13px}.rail table.t th,.rail table.t td{padding:4px 9px}
+.context.dark table.t{font-size:14px}
+.t.tw{font:15px/1.45 var(--f-body)}
+.t.tw td,.t.tw th{white-space:normal;vertical-align:top;min-width:96px}
+
+/* ---------- step types: clause, grid, ces ---------- */
+.gwrap{display:flex;flex-direction:column;gap:10px}
+.ghead,.grow{display:grid;grid-template-columns:minmax(0,.8fr) repeat(var(--gc,2),minmax(0,1fr));gap:12px}
+.ghead{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 16px}
+.grow{align-items:start;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.grow.done{border-color:var(--ok)}
+.glabel{font-weight:700;font-size:16px;padding-top:8px}
+.gcell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.gcase{display:none;font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gbtns{display:flex;gap:6px;flex-wrap:wrap}
+.gval{font-weight:700;color:var(--ok-ink);background:var(--ok-bg);border-radius:10px;padding:8px 12px;align-self:flex-start}
+.gcell .sfb{margin-top:0;font-size:14px}
+.cpart{display:flex;flex-direction:column;gap:8px}
+.cpart > h3{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.copts{display:flex;flex-direction:column;gap:8px}
+.copt{text-align:left;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-size:16px;line-height:1.4}
+.copt:hover,.ev:hover{border-color:var(--accent)}
+.copt.on,.ev.on{background:var(--tint2);border-color:var(--accent)}
+.evs{display:flex;flex-wrap:wrap;gap:8px}
+.ev{text-align:left;padding:8px 14px;border-radius:18px;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-size:15px;line-height:1.35;max-width:100%}
+.ev.on::before{content:"✓ ";color:var(--accent);font-weight:700}
+.model .mtext{display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.55;color:var(--panel-ink)}
+.model .mtext p{color:var(--panel-ink);font-size:16px}
+.model .mtext b{color:var(--amber)}
+/* sandbox (playground) */
+.sbx{gap:14px}
+.sbx-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.sbx-right{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sbx-left{min-width:0}
+@media (max-width: 900px){ .sbx-grid{grid-template-columns:minmax(0,1fr)} .sbx-right{position:static;order:-1;scroll-margin-top:96px} }
+.sbx-goal{background:var(--tint2);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.45}
+.sbx-ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.sbx-lbl{font-weight:700;font-size:15px}
+.sbtn.sbx-on{background:var(--tint);border-color:var(--accent);color:var(--ink)}
+.sbx-code .codeish{font-size:13.5px}
+.sbx-acts{display:flex;flex-direction:column;gap:8px}
+.sbx-act{text-align:left;font:14px/1.4 var(--f-mono);padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);cursor:pointer;overflow-wrap:anywhere}
+.sbx-act:hover{border-color:var(--accent)}
+.sbx-act span{color:var(--accent);margin-right:4px}
+.sbx-log{display:flex;flex-direction:column;gap:10px}
+.sbx-entry{border-left:3px solid var(--accent);padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:4px}
+.sbx-entry.err{border-left-color:var(--bad)}
+.sbx-entry.err p:last-child{color:var(--bad-ink);font-weight:700}
+.sbx-entry:not(:first-child){opacity:.7}
+.sbx-stmt{font:13px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.sbx-entry p{font-size:15px;line-height:1.45}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .binder{display:none}
+  /* compact sticky strip: brand row + the step's first diagram stay on screen while scrolling */
+  .rail{position:sticky;top:0;z-index:15;height:auto;max-height:82vh;padding:10px 16px 12px;gap:10px;border-radius:0 0 20px 20px;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+  .kiv-toggle{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid var(--panel-line);border-radius:10px;padding:0 14px;color:var(--panel-ink);cursor:pointer;font-weight:700;min-height:44px}
+  .brand-mark{width:30px;height:30px}
+  .rail .eyebrow.kiv-label{display:none}
+  .kiv .sub{display:none}
+  .rail[data-open="false"] .tiles-wrap{display:none}
+  .rail[data-open="false"] .kiv > :not(.pane:first-child){display:none}
+  .rail[data-open="false"] .pane:first-child{padding:0;background:none;border:none;gap:0}
+  .rail[data-open="false"] .pane:first-child > :not(.dia):not(.pin){display:none}
+  .rail[data-open="false"] .pane:first-child :is(.dia,.pin) ~ :is(.dia,.pin){display:none}
+  .tiles-wrap{margin-top:0}
+  .work{padding:18px 16px 0}
+  .work::before{display:none}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  /* one-row action bar: gate reason on a thin line above */
+  .actions{position:sticky;bottom:0;background:var(--paper);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:auto;flex-wrap:wrap;gap:6px 8px}
+  .actions .gate{order:-1;flex:1 1 100%;text-align:center;font-size:13px;margin:0}
+  .actions-r{flex:1 1 0;flex-wrap:nowrap;gap:8px}
+  .actions .btn{flex:1 1 auto;padding:12px 14px}
+  .actions .ghost{padding:12px 14px}
+  .lbl-long{display:none}
+  .key{display:none}
+  .bgrid{grid-template-columns:minmax(0,1fr)}
+  .srow{grid-template-columns:minmax(0,1fr)}
+  .sbtns{justify-content:flex-start}
+  .result{min-height:0}
+  .ghead{display:none}
+  .grow{grid-template-columns:minmax(0,1fr);gap:10px}
+  .glabel{padding-top:0}
+  .gcase{display:block}
+}
+/* quick check: the short test at the top of a level that lets a student who knows it skip ahead */
+.kcheck-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kcheck-sum{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;font-size:16px}
+.kcheck-sum li{display:flex;gap:10px;align-items:flex-start}
+.kcheck-sum .ci{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--badge-ink)}
+.kcheck-sum .ok .ci{background:var(--ok)} .kcheck-sum .bad .ci{background:var(--bad)} .kcheck-sum .meh .ci{background:var(--meh)}
+/* ---------- lab-specific styles: a new lab may add rules here (keep the tokens) ---------- */
+
+</style>
+
+<div class="app" id="app">
+  <aside class="rail" id="rail" aria-label="Keep in view"></aside>
+  <div class="binder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main class="work" id="work"></main>
+</div>
+<div id="drawer-root"></div>
+
+<script>
+/* =====================================================================
+   FILE MAP
+   1. CONTENT HELPERS (here, shared by every lab; don't redeclare these names)
+   2. The content block, between the two marker comments made of ===== lines below:
+      the only block a new lab replaces. Slice at the full marker lines, not at these words.
+      The example content starts with an ER diagram kit (ent, dia, BASICS, foldStep);
+      keep that kit only when the new lab draws ER diagrams.
+   3. ENGINE: state, step types (R.* screens, H.* clicks), quiz, celebrations, events.
+   Column syntax for tbl/rel: "*name" = primary key, "~name" = foreign key, "*~name" = both.
+   ===================================================================== */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function keyspan(a){ let pk=false, fk=false; if(a.startsWith('*')){pk=true;a=a.slice(1)} if(a.startsWith('~')){fk=true;a=a.slice(1)} const c=(pk?'pk ':'')+(fk?'fk':''); return c?`<span class="${c.trim()}">${esc(a)}</span>`:esc(a); }
+function rel(name, cols){ return `<span class="rel mono"><b>${esc(name)}</b>(${cols.map(keyspan).join(', ')})</span>`; }
+function pane(title, body, text){ return `<div class="pane">${title?`<h3>${esc(title)}</h3>`:''}${body||''}${text?`<p>${text}</p>`:''}</div>`; }
+const amb = s => `<span class="amb">${s}</span>`;
+const darkbox = (h, cap) => `<div><div class="context dark">${h}</div>${cap?`<p class="cap">${cap}</p>`:''}</div>`;
+const n = s => `<span class="n">${s}</span>`;
+/* table: head = ["*key","~fk",...]; rows = arrays of cells; a cell is a string or {v, cls, html} */
+function tbl(cap, head, rows, o={}){
+  const th = head.map((h,i)=>`<th class="${(o.newCol===i)?'new':''}">${(o.flyCol===i)?`<span class="keychip fly">${keyspan(h)}</span>`:keyspan(h)}</th>`).join('');
+  const tr = rows.map((r,ri)=>`<tr>${r.map((c,ci)=>{ const cell=(c&&typeof c==='object')?c:{v:c}; const cls=[cell.cls||'', o.newCol===ci?'new':''].join(' ').trim(); const anim=(o.newCol===ci&&o.animate)?` style="animation:colIn .3s ease-out ${(0.5+ri*0.08).toFixed(2)}s both"`:''; const body=cell.html!==undefined?cell.html:(cell.v===null?'null':esc(cell.v)); return `<td class="${cls}${cell.v===null?' nul':''}"${anim}>${body}</td>`; }).join('')}</tr>`).join('');
+  return `<div class="tbox">${cap?`<div class="tcap">${esc(cap)}</div>`:''}<div class="tscroll"><table class="t"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></div>`;
+}
+
+/* Quiz panel default. A lab's quiz level can set its own panel, e.g. QUIZRULES + a notation box. */
+const QUIZRULES = pane('Quiz rules','', 'Pick an answer, then say whether you are sure or guessing. Guesses go to your review pile even when they are right. Each question shows its own context.');
+/* who's who / terms list: rows = [[name, html], ...]. Names are checked by the gate: a task that mentions one must show it. */
+const who = rows => `<div class="legend">${rows.map(([a,b])=>`<span class="mono who">${esc(a)}</span><span>${b}</span>`).join('')}</div>`;
+/* pin(html): on a phone, the first .dia or .pin in the step's first panel stays on screen while he scrolls. Wrap the one thing a task depends on. */
+const pin = h => `<div class="pin">${h}</div>`;
+/* codeblock(text): code shown as written (indentation kept, text escaped). */
+const codeblock = t => `<div class="codeish" style="white-space:pre-wrap">${esc(t)}</div>`;
+
+/* Answer order. Every answer the student picks from is shuffled once at load, in a fixed order seeded by the lab and the
+   step or question id, so no position carries a pattern and the order stays the same on every reload (and in the gate):
+   choice options, grid row options, ces lists, quiz and quick-check options, sort items (the buttons keep their order), builder
+   columns, and each clause slot's options. A clause slot also starts on a seeded choice, which may already be right, so
+   "the piece I start on is wrong" is no clue; at least one slot always starts wrong. Clause previews, preview(modes)
+   and badBy stay keyed by the options as written: the engine maps the shuffled positions back (clauseModes).
+   Write options in whatever order is natural; set keepOrder:true on a step or question that must stay as written. */
+function seededRandom(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  return ()=>{ h=Math.imul(h^(h>>>16),2246822507); h=Math.imul(h^(h>>>13),3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
+function permutation(n, rnd){ const p=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; } return p; }
+function orderAnswers(lab){
+  if(lab.__ordered) return lab; lab.__ordered=true;
+  const base=String(lab.course)+'|'+String(lab.quiz)+'|', mix=(arr,rnd)=>{ const p=permutation(arr.length,rnd); return [p.map(i=>arr[i]),p]; };
+  (lab.levels||[]).forEach(lv=>{
+    (lv.steps||[]).forEach(st=>{ if(st.keepOrder) return; const rnd=seededRandom(base+st.id);
+      if(st.type==='choice'&&st.options) [st.options]=mix(st.options,rnd);
+      if(st.type==='grid') (st.rows||[]).forEach(r=>{ const [o,p]=mix(r.opts,rnd); r.opts=o; r.ans=r.ans.map(a=>p.indexOf(a)); });
+      if(st.type==='ces') ['claims','evidence','sowhat'].forEach(k=>{ if(st[k]) [st[k]]=mix(st[k],rnd); });
+      if(st.type==='sort'&&st.items) [st.items]=mix(st.items,rnd);
+      if(st.type==='builder'&&st.cols) [st.cols]=mix(st.cols,rnd);
+      if(st.type==='clause'&&st.slots){
+        st.slots.forEach(c=>{ const authored=c.start||0, [o,p]=mix(c.opts,rnd); c.opts=o; c.__from=p; c.want=p.indexOf(c.want);
+          if(c.badBy){ const b={}; Object.keys(c.badBy).forEach(k=>{ b[p.indexOf(+k)]=c.badBy[k]; }); c.badBy=b; }
+          c.__wrong=p.indexOf(authored); c.start=Math.floor(rnd()*o.length); });
+        if(st.slots.every(c=>c.start===c.want)){ const c=st.slots[Math.floor(rnd()*st.slots.length)];
+          c.start=c.__wrong!==c.want?c.__wrong:(c.want+1)%c.opts.length; }
+      } });
+    (lv.questions||[]).concat(lv.check||[]).forEach(q=>{ if(q.keepOrder) return; const [o,p]=mix(q.o,seededRandom(base+q.id)); q.o=o; q.a=p.indexOf(q.a); });
+  });
+  return lab;
+}
+/* clause previews are keyed by the options as written; map the shuffled positions back */
+const clauseModes=(st,modes)=>modes.map((m,i)=>{ const f=st.slots[i].__from; return f?f[m]:m; });
+
+/* ===================== BEGIN CONTENT (replace this block for a new lab) =====================
+   CONTENT: example lab on data modeling (conceptual + relational models), for an invented course.
+   Every case and source tag here is made up; the tags show the honest-labeling pattern a real lab uses.
+   ===================================================================== */
+
+/* ---------- ER diagram kit (database-model labs only; drop it for other subjects) ----------
+   ent(name, attrs) draws an entity box; dia(A, multA, verb, multB, B, assocAttrs) draws a line between two;
+   words('1..n') turns a multiplicity into plain words; foldStep(...) builds the folding playground step. */
+function ent(name, attrs){ return `<div class="ent"><div class="ent-h">${esc(name)}</div>${attrs&&attrs.length?`<div class="ent-b">${attrs.map(keyspan).join('<br>')}</div>`:''}</div>`; }
+function dia(A, ma, verb, mb, B, ae){
+  const isHTML = x => String(x).trim().startsWith('<');
+  const a = isHTML(A)?A:ent(A), b = isHTML(B)?B:ent(B);
+  const id = verb.replace(/\W+/g,'').toLowerCase();
+  return `<div class="dia${ae?' has-ae':''}">${a}<div class="link"><span class="verb">${esc(verb)}</span><span class="m l" data-m="${id}-l">${esc(ma)}</span><span class="m r" data-m="${id}-r">${esc(mb)}</span>${ae?`<span class="ae">+ ${esc(ae)}</span>`:''}</div>${b}</div>`;
+}
+const poss = s => /s$/.test(s)?`${s}'`:`${s}'s`;
+function parseM(m){ m=String(m).trim(); if(m==='*')return[0,Infinity]; if(!m.includes('..'))return[+m,+m]; const[a,b]=m.split('..'); return[+a,(b==='*'||b==='n')?Infinity:+b]; }
+function words(m){ const[lo,hi]=parseM(m); if(lo===hi)return lo===1?'exactly one':`exactly ${lo}`; if(hi===Infinity)return lo===0?'any number, including none':lo===1?'at least one':`${lo} or more`; return lo===0?(hi===1?'none or one':`up to ${hi}`):`${lo} to ${hi}`; }
+const BASICS = `<div class="sub"><h3>Reading the numbers</h3><p>${amb('min..max')}. The number next to X says how many X one of the other thing has. ${amb('*')} or ${amb('n')} means many. A lone ${amb('1')} means exactly one; a lone ${amb('*')} means any number, including none.</p></div>
+<div class="sub"><h3>Notation</h3><div class="legend"><span class="mono pk">key</span><span>primary key: tells rows apart (solid underline)</span><span class="mono fk">key</span><span>foreign key: points at another table (dashed underline)</span></div></div>`;
+
+/* ctxbox(title, body, text): the dark diagram box a question uses, shown in its own context (right under the question). */
+const ctxbox = (title, body, text) => `${title?`<div class="tcap">${esc(title)}</div>`:''}<div class="context dark">${body}</div>${text?`<p>${text}</p>`:''}`;
+
+/* Folding playground step: builds a 3-option choice from one association, with verdicts computed from the multiplicities. */
+function foldStep(p){
+  const [,maxA]=parseM(p.mA), [minA]=parseM(p.mA), [,maxB]=parseM(p.mB), [minB]=parseM(p.mB);
+  const id=p.verb.replace(/\W+/g,'').toLowerCase();
+  function into(dir){
+    // dir 'AB': copy A's key into B rows
+    const src = dir==='AB'?{name:p.A,key:p.Ak,items:p.Ai,m:p.mA,max:maxA,min:minA,side:'l'}:{name:p.B,key:p.Bk,items:p.Bi,m:p.mB,max:maxB,min:minB,side:'r'};
+    const dst = dir==='AB'?{name:p.B,key:p.Bk,items:p.Bi}:{name:p.A,key:p.Ak,items:p.Ai};
+    const fkName = dir==='AB'?p.fkInB:p.fkInA;
+    let broken=false, hasNull=false;
+    const rows = dst.items.map((d,di)=>{
+      const vals = p.links.filter(l=>(dir==='AB'?l[1]:l[0])===di).map(l=>src.items[dir==='AB'?l[0]:l[1]]);
+      if(!vals.length){ hasNull=true; return [d,{v:null}]; }
+      if(vals.length>1){ broken=true; return [d,{cls:'broken shake',html:`<span class="veil"></span><span style="position:relative">${esc(vals[0])}<span class="drop">, ${esc(vals.slice(1).join(', '))}</span></span><span class="tag pop">${vals.length} values</span>`}]; }
+      return [d,vals[0]];
+    });
+    const ok = src.max===1;
+    const result = `<div class="flow">${tbl('From '+src.name,['*'+src.key],src.items.map(x=>[x]))}<div class="arrowto" aria-hidden="true">→</div>${tbl('Into '+dst.name,['*'+dst.key,'~'+fkName],rows,{newCol:1,flyCol:1,animate:true})}</div>`;
+    const both1 = maxA===1&&maxB===1;
+    const why = ok
+      ? `The number next to ${esc(src.name)} is ${n(esc(src.m))}, so each ${esc(dst.name)} row needs at most one ${esc(src.name)} key. One value per cell, and the separate ${esc(p.verb)} table isn't needed.${hasNull?` Rows with no ${esc(src.name)} hold null, which the 0 in ${n(esc(src.m))} allows.`:''}${both1?' Max 1 is on both ends here, so the other direction works too.':''}`
+      : `The number next to ${esc(src.name)} is ${n(esc(src.m))} (many), so one ${esc(dst.name)} row can need several ${esc(src.name)} keys${broken?', like the red cell':''}. A cell holds one value.${maxA===1||maxB===1?' Try the other direction.':' Try giving the line its own table.'}`;
+    return { head:ok?'Works':'Broken', label:`${poss(src.name)} key into ${dst.name}`, sub:`Add a ${fkName} column to each ${dst.name} row`, verdict: ok?'ok':'bad', why, result, pulse:`${id}-${src.side}`, note: (!ok)?'a list in one box = never allowed':'' };
+  }
+  const bothMany = maxA>1&&maxB>1;
+  const jrows = p.links.map(l=>[p.Ai[l[0]],p.Bi[l[1]]].concat(p.extra?[l[2]]:[]));
+  const jhead = ['*~'+p.jA,'*~'+p.jB].concat(p.extra?['*'+p.extra]:[]);
+  const own = { label:'Its own table', sub:`A separate ${p.jt} table holding both keys`, verdict: bothMany?'ok':'meh',
+    why: bothMany ? `Many on both ends (${n(esc(p.mA))} and ${n(esc(p.mB))}), so neither fold fits. The line keeps its own table, named as a noun: ${esc(p.jt)}. Its primary key is both keys together${p.extra?`, plus ${esc(p.extra)} so the same pair can repeat on different days`:''}.`
+                  : `One end has max 1, so this extra table isn't needed. Fold the line into the other table instead.`,
+    result: `<div class="tbox colIn">${tbl('New table · '+p.jt, jhead, jrows)}</div>`, pulse: bothMany?`${id}-l`:null };
+  return { type:'choice', id:'fold-'+id, src:p.src, how:p.how,
+    title:`Where does the **foreign key** go for ${p.verb}?`, lead:`Pick where to record the ${p.verb} line. The table it builds appears below.`,
+    context: ctxbox(`The ${p.verb} line`, dia(ent(p.A,['*'+p.Ak]), p.mA, p.verb, p.mB, ent(p.B,['*'+p.Bk]), p.extra?p.extra+', '+(p.extra2||''):''), `${p.story} Next to ${esc(p.A)}: ${amb(esc(p.mA))} means each ${esc(p.B)} has ${words(p.mA)} ${esc(p.A)}. Next to ${esc(p.B)}: ${amb(esc(p.mB))} means each ${esc(p.A)} has ${words(p.mB)} ${esc(p.B)}.`), panel: BASICS,
+    options:[into('AB'), into('BA'), own],
+    hint:`In the diagram below, find the end of ${p.verb} whose number has a max of 1. That entity's key is the one that can be copied into the other table.${bothMany?' If neither end has max 1, no copy works.':''}` };
+}
+
+/* ---------- Example content (an invented course, so the template carries no real class material) ---------- */
+const SRC = { lec1:'Week 3 lecture (example)', lec2:'Week 4 lecture (example)', lec3:'Week 5 lecture (example)', ws:'Worksheet 5 (example)', wsm:'Worksheet 5 · no official answer, mine', mine:'my interpretation' };
+const GD = ent('Garden',['*name','address','acres','num_sheds']);
+const PL = ent('Plot',['*plot_number']);
+const VOL = ent('Volunteer',['*number','name','phone','email']);
+
+const LAB = {
+  course:'DB 101', quiz:'Quiz 3', name:'Model Lab', mark:'3',
+  levels:[
+  { id:'why', short:'Why', title:'Why a conceptual model exists', minutes:4,
+    check:[
+      {id:'why-c1',q:'A developer writes "plot_number INT" inside the Plot box of the conceptual model. What is wrong with that?',o:['Nothing; plot_number is the key that tells plots apart','INT is a data type, which waits for the physical model','plot_number should be marked as a foreign key instead','Plot should have no attributes until the relational model'],a:1,why:'Data types are database details the garden coordinator can\'t check, so they first appear in the physical model. The attribute plot_number itself belongs in the box.',src:'lec1'},
+      {id:'why-c2',q:'In a conceptual model, how is the connection between Plot and Volunteer drawn?',o:['As a labeled line between the two boxes','As a TendedBy table holding both keys','As a volunteer_number column inside Plot'],a:0,why:'In a conceptual model a connection is just a labeled line. Turning it into a table or a foreign key column happens later, when the model is converted to tables.',src:'lec1'}],
+    learn:{ title:'A diagram the **customer** can check', go:'Sort 7 items',
+      idea:'A conceptual model is a picture the customer can check, so it uses only business words: no foreign keys, no data types.',
+      explain:["Before anyone builds a database, the developer and the customer need to agree on what the business actually tracks. A conceptual model is the drawing they agree on: boxes for the things the business cares about, and lines for how those things connect. Because the customer has to be able to read it and say \"yes, that's how we work,\" it only uses words from the business. Database details like foreign keys and data types come later, in the relational and physical models."],
+      example:`<div class="pair">${darkbox(dia(GD,'1','Contains','1..n',PL),'Coordinator can check this.')}<div><div class="codeish">Plot(plot_number INT NOT NULL,<br>&nbsp;&nbsp;garden_name VARCHAR(40) REFERENCES Garden)</div><p class="cap">Coordinator can't check this.</p></div></div>`,
+      steps:['Left: boxes and lines in business words. That is a conceptual model.','Right: data types and a foreign key. Those wait for the later models.'] },
+    rule:'A conceptual model uses only words the customer would recognize. Entities, attributes, keys and multiplicities are in. Foreign keys, data types and join tables are not.',
+    panel: pane('Where this fits', `<div class="mono" style="font-size:13px;line-height:1.9">1 User stories<br>2 <span class="amb">Conceptual model</span> · this quiz<br>3 <span class="amb">Relational model</span> · this quiz<br>4 Physical model (data types)<br>5 CREATE TABLE in SQL</div>`, 'Each stage rewrites the one before it in a form closer to real tables.'),
+    steps:[
+    { type:'info', id:'why-1', src:'lec1', title:'A diagram the **customer** can check',
+      lead:'Read this, then sort some pieces on the next step.',
+      html:`<div class="prose"><p>A <b>conceptual model (CM)</b> is a box-and-line diagram of the things a business tracks and how they connect. Its job is to let the developer and the customer (say, the coordinator of a community garden who has never seen a database) agree on what the business looks like <i>before</i> anything gets built.</p><p>Think of a floor plan: moving a wall on paper costs nothing, and moving it after the concrete is poured costs a lot. A misunderstood requirement in software works the same way.</p><p><b>So the rule is:</b> a CM only uses words the customer would recognize. No foreign keys, no data types, no extra join tables. Those are database plumbing, and they show up later in the relational and physical models.</p></div>` },
+    { type:'sort', id:'why-sort', src:'lec1', title:'Allowed in a **conceptual model**?',
+      how:['Read the item','Would the coordinator recognize it?','Business word: allowed. Database word: not'],
+      lead:'Picture showing each item to the garden coordinator. Would they recognize it as part of their work?',
+      buttons:['Allowed','Not in a CM'],
+      items:[
+        ['An entity box called "Garden"',0,'Entities are the things the business tracks. The coordinator knows what a garden is.'],
+        ['The attribute "acres" inside that box',0,'A plain fact about a garden.'],
+        ['Marking "name" as the primary key of Garden',0,'A primary key is just "the fact that tells two gardens apart." The coordinator understands that.'],
+        ['A multiplicity like 0..1 on the end of a line',0,'It says how many of one thing connect to another, which is a business rule.'],
+        ['A foreign key column "volunteer_id" inside Plot',1,'Foreign keys are how tables point at each other. That is plumbing, so it waits for the relational model.'],
+        ['A data type like INT or VARCHAR(50)',1,'Data types first appear in the physical model.'],
+        ['A separate "TendedBy" table linking plots to volunteers',1,'In a CM a connection is just a line. Turning lines into tables happens during conversion.']] }
+    ]},
+
+  { id:'pieces', short:'Pieces', title:'The pieces of a conceptual model', minutes:5,
+    check:[
+      {id:'pieces-c1',ctx:'<p>"Each member has a member ID, a name and an email address. Members write reviews of titles."</p>',q:'In this description, what does "email address" become?',o:['An entity with a box of its own','An attribute inside the Member box','An association between Member and Review','A constraint written down separately'],a:1,why:'An email address is a fact about one member and has no facts of its own, so it goes inside the Member box as an attribute.',src:'ws'},
+      {id:'pieces-c2',q:'Brightside Tutoring says "each tutor teaches at least one subject." Is that a multiplicity or a constraint?',o:['A multiplicity, written as 1..* on the line','A constraint, written apart from the diagram'],a:0,why:'It says how many subjects one tutor teaches, which is "how many X per one Y," so it sits on the line as 1..* next to Subject.',src:'lec1'}],
+    learn:{ title:'Reading a paragraph into **boxes and lines**', go:'Tag the garden',
+      idea:'Nouns become boxes, their facts go inside, verbs become lines, and "how many" numbers go on the line ends.',
+      explain:["To draw a conceptual model, you read the customer's description and translate it piece by piece. A noun that has facts of its own (a garden has an address and a size) becomes an entity, drawn as a box. The facts about it become attributes inside the box, and the fact that tells two of them apart is the primary key. A verb that connects two nouns becomes an association, drawn as a line, and any \"how many\" rule goes on the ends of that line."],
+      example:`<p style="font-size:16px"><i>"Each library has a name and an address, and holds one or more books. Each book is held by exactly one library."</i></p>${darkbox(dia(ent('Library',['*name','address']),'1','holds','1..*',ent('Book',['*isbn'])))}`,
+      steps:['Nouns with facts: Library and Book. Two boxes.','Facts name and address go inside Library; name is the key.','"Exactly one library" puts 1 next to Library. "One or more books" puts 1..* next to Book.'] },
+    rule:'Nouns with their own facts become entities, describing facts become attributes, verbs become associations, and "how many X per one Y" numbers become multiplicities. Any other limit is a constraint.',
+    panel: pane('The garden model', dia(GD,'1','Contains','1..n',PL), `Entity = a box. Attribute = a line inside it. Primary key = <span class="pk">underlined</span>. Association = the labeled line. The numbers on the ends are multiplicities.`),
+    steps:[
+    { type:'sort', id:'pieces-sort', src:'lec1', title:'Which **piece** is each word?',
+      lead:'Tag each word from the garden description below.',
+      how:['Thing with facts: entity','Fact: attribute (or key)','Verb linking two: association'],
+      context:`<p>"Each garden has a unique name, an address, a size in acres, and a number of tool sheds. Each garden has plots, identified by a plot number. A volunteer can ask to be the sole caretaker of a single plot."</p>`,
+      buttons:['Entity','Attribute','Primary key','Association'],
+      items:[['garden',0,'A thing the business tracks, with its own facts.'],['address',1,'A fact about a garden.'],['name (unique for each garden)',2,'It tells one garden from another.'],['plot',0,'Its own thing, with its own number.'],['plot number',2,'It identifies each plot.'],['"be the sole caretaker of"',3,'A verb connecting Volunteer and Plot, so it becomes a line (Tended By).']] },
+    { type:'sort', id:'tutor-sort', src:'lec1', title:'Multiplicity or **constraint**?',
+      lead:'Sort each Brightside Tutoring phrase below.',
+      how:['Not one number on one line? Constraint.'],
+      context:`<p><b>Brightside Tutoring:</b> "Brightside has 40 tutors and can seat up to 12 students per session. It offers six subjects, each taught by a team of two or more tutors. Each tutor is on at most three teams or may work only on lesson design. Each student takes one subject per term."</p>`,
+      buttons:['Multiplicity','Constraint'],
+      items:[['"Brightside has 40 tutors"',1,'A total for the whole company, not "how many per one of something else." No single line can carry it.'],['"up to 12 students per session"',0,'One session has 1..12 students, so it sits on the line next to Students.'],['"a team of two or more tutors"',0,'One team has 2..n tutors.'],['"at most three teams"',0,'One tutor is on 0..3 teams.'],['"one subject per term" (per student)',1,'It ties three entities together (student, subject, term), and one line only joins two boxes. It is written down separately.']] },
+    { type:'choice', id:'artist', src:'lec2', title:'Entity or **attribute**?',
+      lead:'A song has an artist. Here, each artist also has a home country, a debut year and a record label. What should Artist be?',
+      options:[
+        {label:'An attribute of Song', sub:'A line of text inside the Song box', verdict:'bad', why:'That works only when the artist is just a name. Here the artist has facts of its own (country, debut year, label), so it is something the business tracks.'},
+        {label:'A box of its own', sub:'Connected to Song by a line', verdict:'ok', why:'Once an artist has facts of its own (country, debut year, label), it gets its own box.'},
+        {label:'A constraint', sub:'A rule written down separately', verdict:'bad', why:'A constraint is a limit on the data, like "40 tutors." An artist with its own facts is a thing, not a limit.'}],
+      hint:'Ask: does Artist have facts of its own in this version? If it does, it is a thing the business tracks.' }
+    ]},
+
+  { id:'numbers', short:'Numbers', title:'Reading multiplicities', minutes:5,
+    check:[
+      {id:'num-c1',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'In this diagram, how many reviews can one member write?',o:['Exactly one','At least one','Any number, including none'],a:2,why:'Read the number next to Review: 0..*. The 0 allows none and the * allows many.',src:'ws'},
+      {id:'num-c2',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'In this diagram, how many members wrote one review?',o:['Exactly one','None or one','Any number'],a:0,why:'Read the number next to Member: 1, so every review has exactly one writer.',src:'ws'}],
+    learn:{ title:'Reading the **numbers on a line**', go:'Read 3 diagrams',
+      idea:'Each end reads min..max, and the number next to X tells you how many X.',
+      explain:["Each end of a line carries a multiplicity written as min..max, the fewest and the most allowed. The trick is knowing which end to read: the number printed next to an entity tells you how many of that entity connect to one of the other. So to ask \"how many players per team,\" you look at the number next to Player. When you later turn the model into tables, only the max matters: is it 1, or is it many?"],
+      example:`${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}`,
+      steps:['Players per team? Read next to Player: 1..*, at least one.','Teams per player? Read next to Team: 1, exactly one.','Max 1 on one end, many on the other: one-to-many.'] },
+    rule:'Multiplicity is min..max, and the number next to X counts the X\'s. For converting, only the max matters: 1, or many.',
+    context: ctxbox('Tended By', dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number'])), 'Each plot has at most one volunteer, and each volunteer tends at most one plot.'), panel: BASICS,
+    steps:[
+    { type:'choice', id:'num-1', src:'lec1', title:'How many volunteers can tend **one plot**?',
+      lead:'Use the Tended By line in the diagram below. Read the number next to Volunteer.',
+      how:['Find Tended By in the panel','Read the number next to Volunteer','min..max = fewest..most'],
+      options:[
+        {label:'Exactly one', sub:'Every plot always has a volunteer', verdict:'bad', why:'The number next to Volunteer is 0..1. The 0 means a plot can sit untended, so "always one" is too strong.', pulse:'tendedby-r'},
+        {label:'None or one', sub:'It can sit untended, never shared', verdict:'ok', why:'The number next to Volunteer is '+n('0..1')+'. The 0 lets a plot have nobody; the 1 means it is never shared.', pulse:'tendedby-r'},
+        {label:'Any number', sub:'Several volunteers can share it', verdict:'bad', why:'The max next to Volunteer is 1, so a plot is never shared.', pulse:'tendedby-r'}],
+      hint:'The number next to Volunteer answers "how many volunteers per one plot." Its max is the most allowed.' },
+    { type:'choice', id:'num-2', src:'lec1', title:'Can a garden have **zero plots**?',
+      lead:'Garden 1 ── Contains ── 1..n Plot. Read the number next to Plot.',
+      how:['The minimum is the number before the dots.'],
+      context: ctxbox('Contains', dia(GD,'1','Contains','1..n',PL), 'Each plot belongs to exactly 1 garden. Each garden has 1 or more plots.'), panel: BASICS,
+      options:[
+        {label:'Yes', sub:'The minimum is 0', verdict:'bad', why:'The number next to Plot is 1..n, so the minimum is 1, not 0.', pulse:'contains-r'},
+        {label:'No', sub:'Every garden has at least one plot', verdict:'ok', why:'The number next to Plot is '+n('1..n')+': min 1, max many. A garden with zero plots can\'t exist.', pulse:'contains-r'}],
+      hint:'Look at the number next to Plot. The part before the two dots is the minimum.' },
+    { type:'choice', id:'num-3', src:'lec1', title:'Which **shape** is this association?',
+      lead:'Tutors 2..n ── Teach in ── 0..3 Teams. For converting, only the max on each end matters.',
+      context: ctxbox('Teach in', dia(ent('Tutors'),'2..n','Teach in','0..3',ent('Teams')), 'A team has 2 or more tutors. A tutor is on at most 3 teams.'), panel: BASICS,
+      options:[
+        {label:'One-to-one', sub:'Max 1 on both ends', verdict:'bad', why:'One-to-one needs a max of 1 on both ends, but the maxes here are n and 3, so neither end is 1.', pulse:'teachin-l'},
+        {label:'One-to-many', sub:'Max 1 on one end only', verdict:'bad', why:'One-to-many needs a max of 1 on one end, but the maxes here are n and 3, so neither end qualifies.', pulse:'teachin-l'},
+        {label:'Many-to-many', sub:'Many on both ends', verdict:'ok', why:'The maxes are '+n('n')+' and '+n('3')+'. Any max above 1 counts as many, so both ends are many.', pulse:'teachin-r'}],
+      hint:'Take the number after the two dots on each end. Is either one exactly 1?' }
+    ]},
+
+  { id:'playground', short:'Play', title:'Playground: where does the foreign key go?', minutes:8,
+    check:[
+      {id:'play-c1',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'How is the write line recorded in the tables?',o:['member_id copied into each Review row','rid copied into each Member row','A separate Writes table with both keys'],a:0,why:'The 1 is next to Member, so each review row holds exactly one member_id. Copied the other way, one Member cell would need a list of reviews.',src:'ws'},
+      {id:'play-c2',ctx:dia(ent('Tutors',['*tutor_id']),'2..n','Teach in','0..3',ent('Teams',['*team_id'])),q:'How is the Teach in line recorded in the tables?',o:['tutor_id copied into each Teams row','team_id copied into each Tutors row','Its own table holding both keys'],a:2,why:'The maxes are n and 3, so both ends are many. Either copy would need several keys in one cell, so the line keeps its own table.',src:'lec2'}],
+    learn:{ title:'Recording a line in the **tables**', go:'Try 6 lines',
+      idea:'Copy the key from the end with max 1 into the other table. Copy the other way and a cell needs two values.',
+      explain:["When a line becomes part of a table, you record it by copying one entity's key into the other entity's table as a foreign key. A table cell can hold only one value, so the copy only works in one direction: from the end whose max is 1. If you copy from the \"many\" end, some row would need a list of keys in a single cell, which is not allowed. When both ends are many, no copy works, so the line gets its own table."],
+      example:`${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}<div class="flow">${tbl('Team key into Player',['*player_id','~team'],[['P1','Owls'],['P2','Owls'],['P3','Hawks']],{newCol:1})}${tbl('Player key into Team',['*name','~players'],[['Owls',{cls:'broken',html:'P1, P2<span class="tag">2 values</span>'}],['Hawks','P3']],{newCol:1})}</div>`,
+      steps:['The 1 is next to Team, so each player row gets one team. Works.','Copy the other way and Owls needs "P1, P2" in one cell. Broken.','Many on both ends? Then the line gets its own table.'] },
+    rule:'Find the end with max 1 and copy that entity\'s key into the table on the other end. Max 1 on both ends: either way. Many on both ends: the line keeps its own table, named as a noun.',
+    panel:'', steps:[
+      foldStep({verb:'Contains',A:'Garden',Ak:'name',B:'Plot',Bk:'plot_number',mA:'1',mB:'1..n',Ai:['Elm Street','Riverside'],Bi:['11','12','13'],links:[[0,0],[0,1],[1,2]],fkInB:'garden.name',fkInA:'plots',jt:'Contains',jA:'garden_name',jB:'plot_number',story:'Each plot belongs to exactly 1 garden. Each garden has 1 or more plots.',src:'lec2',how:['Find the end with max 1','Copy that entity\'s key across','Then try the wrong ones']}),
+      foldStep({verb:'Guides',A:'Mentor',Ak:'name',B:'Intern',Bk:'name',mA:'1',mB:'0..*',Ai:['Rosa','Theo'],Bi:['Ana','Ben','Cy','Dot'],links:[[0,0],[0,1],[0,2],[1,3]],fkInB:'mentor',fkInA:'interns',jt:'Mentoring',jA:'mentor',jB:'intern',story:'Mentor Rosa has three interns (Ana, Ben, Cy). Each intern has exactly 1 mentor.',src:'lec2',how:['Same check: which end has max 1?']}),
+      foldStep({verb:'Tended By',A:'Plot',Ak:'plot_number',B:'Volunteer',Bk:'number',mA:'0..1',mB:'0..1',Ai:['11','12','13'],Bi:['7','8','9'],links:[[0,0],[1,1]],fkInB:'plot_number',fkInA:'volunteer.number',jt:'TendedBy',jA:'plot_number',jB:'volunteer_number',story:'Plot 13 and volunteer 9 are unassigned.',src:'lec2'}),
+      foldStep({verb:'Reserves',A:'Volunteer',Ak:'number',B:'Raised',Bk:'plot_number',mA:'0..*',mB:'0..*',Ai:['7','8'],Bi:['21','24'],links:[[0,0,'May 2'],[0,1,'May 3'],[1,0,'May 4']],fkInB:'volunteer.number',fkInA:'plot_number',jt:'Reservations',jA:'volunteer.number',jB:'plot_number',extra:'date_reserved',extra2:'guest_name',story:'Volunteer reserve raised beds for guests: one person reserves many beds, and one bed is reserved by many people on different days.',src:'lec2'}),
+      foldStep({verb:'Sends',A:'User',Ak:'id',B:'Message',Bk:'id',mA:'1',mB:'0..*',Ai:['Mia','Raj','Zoe'],Bi:['m1','m2','m3'],links:[[0,0],[0,1],[1,2]],fkInB:'sender_id',fkInA:'sent_ids',jt:'Sends',jA:'user_id',jB:'message_id',story:'Each message has exactly 1 sender.',src:'wsm'}),
+      foldStep({verb:'Receives',A:'User',Ak:'id',B:'Message',Bk:'id',mA:'1..*',mB:'0..*',Ai:['Mia','Raj','Zoe'],Bi:['m1','m2','m3'],links:[[1,0],[2,0],[1,1],[0,2]],fkInB:'recipient_id',fkInA:'received_ids',jt:'Receipts',jA:'recipient_id',jB:'message_id',story:'A message goes to at least 1 recipient (m1 goes to two people).',src:'wsm'})
+    ]},
+
+  { id:'extras', short:'Extras', title:'Associative entities and inheritance', minutes:6,
+    check:[
+      {id:'ext-c1',ctx:'<p>Chirp chat app: User 1..* ── Receives ── 0..* Message, with <b>read_at</b> on the line (when that user opened that message).</p>',q:'Where does read_at go in the tables?',o:['In User, beside each user\'s name','In Message, beside each message\'s text','In Receipts, the Receives line\'s own table'],a:2,why:'read_at is about one recipient and one message. Receives is many on both ends, so it keeps its own table, Receipts, and the attribute goes with it.',src:'wsm'},
+      {id:'ext-c2',ctx:'<p>Ground is a kind of Plot(<span class="pk">plot_number</span>) with no attributes of its own.</p>',q:'What does Ground become in the tables?',o:['No table, since it has no attributes of its own','Ground(plot_number), with it as both PK and FK','Ground(ground_id), with a new key of its own'],a:1,why:'Even with no attributes of its own, a child gets a relation that reuses the parent\'s key as its primary key and as a foreign key back to Plot.',src:'lec3'}],
+    learn:{ title:'Facts on a line, and **kinds of things**', go:'Try 4 cases',
+      idea:'Facts about a connection travel with the line. A child table reuses its parent\'s key.',
+      explain:["Sometimes a fact belongs to the connection itself rather than to either entity. A grade, for example, is about one student in one section, so it can't live in Student or in Section; it sits on the line. Wherever that line ends up in the tables, its facts go with it. Inheritance is a different case: a child entity is a kind of its parent (a car is a kind of vehicle), so its table reuses the parent's key as both its primary key and a foreign key back to the parent."],
+      example:`${darkbox(dia(ent('Student',['*student_id']),'0..*','Enrolls','0..*',ent('Section',['*section_id']),'grade'))}<div class="codeish">${rel('Enrollments',['*~student_id','*~section_id','grade'])}<br>${rel('Car',['*~vin','seats'])} <span style="color:var(--muted)">(a kind of Vehicle)</span></div>`,
+      steps:['grade is about one student in one section, so it sits on the line.','Many on both ends, so Enrollments gets its own table, with grade.','Car is a kind of Vehicle: its key is vin, which also points back at Vehicle.'] },
+    rule:'Attributes that sit on a line go wherever the line ends up. A child entity takes its parent\'s key as both its primary key and a foreign key.',
+    context: ctxbox('Reserves', dia(VOL,'0..*','Reserves','0..*',ent('Raised',['monthly_fee']),'date_reserved, guest_name'), 'A volunteer reserves a raised bed for a guest, for one day. The small box on the line holds facts about one reservation.'), panel: BASICS,
+    steps:[
+    { type:'choice', id:'assoc', src:'lec2', title:'Where do the **reservation facts** live?',
+      lead:'date_reserved and guest_name describe one reservation. Pick where they belong.',
+      how:['One date per volunteer?','One date per bed?','Neither? It sits on the line'],
+      options:[
+        {label:'In Volunteer', sub:'One date stored per volunteer', verdict:'bad', why:'One volunteer makes many reservations on different dates, so Volunteer has no single value to store.'},
+        {label:'In Raised', sub:'One date stored per raised bed', verdict:'bad', why:'One bed is reserved many times by different volunteers, so Raised has no single value either.'},
+        {label:'On the Reserves line', sub:'Attached to the line', verdict:'ok', why:'They describe one specific reservation: this volunteer, this bed, this day. So they belong to the line itself, drawn as a small box attached by a dashed line. Some courses also call it a weak entity, since a reservation can\'t exist without a volunteer and a bed.'}],
+      hint:'Ask: does one volunteer have exactly one reservation date? Does one bed?' },
+    { type:'choice', id:'pk-date', src:'lec3', title:'Which **primary key** keeps every reservation unique?',
+      lead:'Reservations keeps its own table (many-to-many). Volunteer 7 reserved bed 21 on two different days.',
+      how:['Compare rows 1 and 2: are the key columns identical?'],
+      options:[
+        {label:'(volunteer.number, plot_number)', sub:'Two columns', verdict:'bad', why:'Rows 1 and 2 share the PK (7, 21), so the database would reject the second reservation.',
+          result: tbl('Reservations',['*volunteer.number','*plot_number','date_reserved','guest_name'],[[{v:'7',cls:'dup'},{v:'21',cls:'dup'},'May 2','Lee'],[{v:'7',cls:'dup'},{v:'21',cls:'dup'},'May 9','Kim'],['8','24','May 2','Ortiz']])},
+        {label:'(volunteer.number, plot_number, date_reserved)', sub:'Three columns', verdict:'ok', why:'The two rows differ only by date, so the date must be in the PK. guest_name stays out: it is just information about the reservation.',
+          result: tbl('Reservations',['*volunteer.number','*plot_number','*date_reserved','guest_name'],[['7','21','May 2','Lee'],['7','21','May 9','Kim'],['8','24','May 2','Ortiz']])}],
+      hint:'Look at the first two rows. Which column is the only one that differs?' },
+    { type:'choice', id:'enter', src:'lec2', context:'', title:'Where do **bib_number** and **finish_time** go?',
+      lead:'Runners 1..* ── Enter ── * Races, with bib_number and finish_time on the line. Each runner enters many races, and each race has many runners.',
+      options:[
+        {label:'In Runners', sub:'One row per runner, across all races', verdict:'bad', why:'A runner enters many races, each with its own finish time, so there is no single finish_time per runner.'},
+        {label:'In Races', sub:'One row per race, with every runner', verdict:'bad', why:'Many runners enter a race, each with a different finish time and bib.'},
+        {label:'In Entries', sub:'One row per runner per race', verdict:'ok', why:'Attributes on a line go wherever the line ends up. Many-to-many keeps its own relation, so they go there.'}],
+      hint:'The line ends up as its own table here. Its attributes travel with it.' },
+    { type:'choice', id:'inherit', src:'lec2', title:'What does the child **Raised** become?',
+      lead:'Plot is the parent, with key plot_number. Raised is a kind of plot with one extra attribute, monthly_fee.',
+      context: ctxbox('Inheritance', `<div class="tri">${ent('Plot',['*plot_number'])}<span class="arrow">△</span><div class="kids">${ent('Raised',['monthly_fee'])}${ent('Ground')}</div></div>`, 'The hollow triangle points at the parent. Children share everything the parent has, plus their own attributes.'), panel: BASICS,
+      options:[
+        {label:rel('Raised',['*raised_id','monthly_fee']), sub:'A new key of its own', verdict:'bad', why:'A new key loses the link to the parent row. The child should reuse the parent\'s key.'},
+        {label:rel('Raised',['*~plot_number','monthly_fee']), sub:'Parent\'s key as PK and FK', verdict:'ok', why:'The child takes the parent\'s key. That one column is its primary key and also a foreign key back to Plot. This is the mapping most courses prefer.'},
+        {label:rel('Raised',['*plot_number','garden.name','monthly_fee']), sub:'Repeats the parent\'s columns', verdict:'meh', why:'That is another common mapping (child tables repeat the parent\'s columns). It works, but one relation per class, with the parent\'s key as PK and FK, is the usual expected answer.'}],
+      hint:'The child is the same plot as a row in the parent. What already identifies that plot?' }
+    ]},
+
+  { id:'garden', short:'Garden', title:'Full conversion: the community garden', minutes:6,
+    check:[
+      {id:'gar-c1',ctx:dia(ent('User',['*id']),'1','Sends','0..*',ent('Message',['*id']))+dia(ent('User',['*id']),'1..*','Receives','0..*',ent('Message',['*id'])),q:'After converting the Chirp model, which of its lines keep their own relation?',o:['Only Sends','Only Receives','Both Sends and Receives','Neither of them'],a:1,why:'Sends has a 1 next to User, so it folds into Message as sender_id. Receives is many on both ends, so it keeps its own relation, Receipts.',src:'wsm'},
+      {id:'gar-c2',ctx:dia(ent('User',['*id']),'1','Sends','0..*',ent('Message',['*id']))+dia(ent('User',['*id']),'1..*','Receives','0..*',ent('Message',['*id'])),q:'A first pass writes one relation per box and per line: User, Message, Sends and Receives. How many are left after folding?',o:['Two','Three','Four'],a:1,why:'Sends folds into Message, so its relation goes away. Receives stays as Receipts. That leaves User, Message and Receipts.',src:'wsm'}],
+    learn:{ title:'The **conversion recipe**', go:'Convert the garden',
+      idea:'A table per box and per line, then fold every line with a max-1 end, keep many-to-many lines, and give children the parent\'s key.',
+      explain:["Converting a whole model follows a recipe. First write one table for every box and every line, which is correct but has extra tables. Then look at each line: if one end has max 1, fold it into the other table by copying that end's key across, and delete the line's table. Lines that are many on both ends keep their own table. Finally, inheritance children take the parent's key as their primary key and foreign key."],
+      example:`<div class="codeish">${rel('Team',['*name'])} · ${rel('Player',['*player_id'])} · ${rel('Has',['*team','*player_id'])}<br>→ ${rel('Team',['*name'])} · ${rel('Player',['*player_id','~team'])}</div>`,
+      steps:['Naive: one table each for Team, Player and the Has line.','Has has a 1 next to Team, so fold it into Player.','Result: two tables instead of three.'] },
+    rule:'The garden model goes from 8 naive relations to 6: Contains and Tended By fold away, Reserves stays as Reservations, and Raised and Ground take the parent\'s key.',
+    panel: pane('The finished garden CM', dia(GD,'1','Contains','1..n',PL)+dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number']))+dia(ent('Volunteer'),'0..*','Reserves','0..*',ent('Raised',['monthly_fee']),'date_reserved, guest_name'), 'Raised and Ground are kinds of plot.'),
+    steps:[
+    { type:'info', id:'garden-1', src:'lec3', title:'Start **naive**: one relation per box and per line',
+      lead:'5 entities + 3 associations = 8 relations. Not wrong, just not finished.',
+      html:`<div class="rels">${[rel('Garden',['*name','address','acres','num_sheds']),rel('Plot',['*plot_number']),rel('Ground',['*plot_number']),rel('Raised',['*plot_number','monthly_fee']),rel('Volunteer',['*number','name','phone','email']),rel('Contains',['*name','*plot_number']),rel('TendedBy',['*plot_number','*number']),rel('Reservation',['*volunteer.number','*plot_number','*date_reserved','guest_name'])].map(x=>`<div>${x}</div>`).join('')}</div>` },
+    { type:'choice', id:'g-contains', src:'lec3', title:'What happens to **Contains**?',
+      lead:'Garden 1 ── Contains ── 1..n Plot.',
+      how:['Find the max on each end','Fold from the max-1 end'],
+      options:[
+        {label:'Fold it: copy the garden\'s name into Plot', sub:'Plot(plot_number, garden.name)', verdict:'ok', why:'Max 1 is next to Garden, so each plot row holds one garden name. The Contains relation is deleted.', pulse:'contains-l'},
+        {label:'Fold it: copy plot numbers into Garden', sub:'Garden(name, address, plot_number)', verdict:'bad', why:'The number next to Plot is 1..n (many), so a garden row would need a list of plots in one cell.', pulse:'contains-r'},
+        {label:'Keep Contains as its own table', sub:'Contains(name, plot_number)', verdict:'meh', why:'It works, but one end has max 1, so the expected answer folds it.'}],
+      hint:'Which end of Contains has a max of 1?' },
+    { type:'choice', id:'g-tended', src:'lec3', title:'What happens to **Tended By**?',
+      lead:'Plot 0..1 ── Tended By ── 0..1 Volunteer.',
+      how:['Both ends have the same max.'],
+      options:[
+        {label:'Only volunteer.number into Plot', sub:'Plot(plot_number, volunteer.number)', verdict:'meh', why:'That is a common choice and it is correct, but it is not the only correct one.', pulse:'tendedby-r'},
+        {label:'Either direction works', sub:'Into Plot or into Volunteer', verdict:'ok', why:'Max 1 on both ends, so either fold keeps one value per cell. Unassigned rows just hold null. Say which one you picked.', pulse:'tendedby-l'},
+        {label:'It must keep its own table', sub:'TendedBy(plot_number, volunteer.number)', verdict:'bad', why:'Only many-to-many lines must keep their own table. This one is 0..1 on both ends.'}],
+      hint:'Check the max on both ends of Tended By.' },
+    { type:'choice', id:'g-reserves', src:'lec3', title:'What happens to **Reserves**?',
+      lead:'Volunteer 0..* ── Reserves ── 0..* Raised, with date_reserved and guest_name on the line.',
+      options:[
+        {label:'Fold volunteer.number into Raised', sub:'Raised(plot_number, monthly_fee, volunteer.number)', verdict:'bad', why:'The number next to Volunteer is 0..* (many): one bed is reserved by many volunteers.', pulse:'reserves-l'},
+        {label:'It stays, renamed Reservations', sub:'Its own relation, with the line\'s facts', verdict:'ok', why:'Many on both ends, so it keeps its own relation, named as a noun. Its FKs point at Volunteer and at Raised (only raised beds can be reserved), and date_reserved is in the PK.', pulse:'reserves-r'}],
+      hint:'Is either end of Reserves max 1?' },
+    { type:'info', id:'garden-final', src:'lec3', title:'The **final answer**: 6 relations',
+      lead:'Changed relations are highlighted. The children take the parent\'s key as PK and FK.',
+      html:`<div class="rels">${[rel('Garden',['*name','address','acres','num_sheds']),`<span class="new">${rel('Plot',['*plot_number','~garden.name','~volunteer.number'])}</span>`,`<span class="new">${rel('Ground',['*~plot_number'])}</span>`,`<span class="new">${rel('Raised',['*~plot_number','monthly_fee'])}</span>`,rel('Volunteer',['*number','name','phone','email']),`<span class="new">${rel('Reservations',['*~volunteer.number','*~plot_number','*date_reserved','guest_name'])}</span>`].map(x=>`<div>${x}</div>`).join('')}</div><p class="prose" style="margin-top:8px">Also correct, using the other direction for Tended By: Plot(<span class="pk">plot_number</span>, <span class="fk">garden.name</span>) and Volunteer(<span class="pk">number</span>, name, phone, email, <span class="fk">plot_number</span>).</p>` }
+    ]},
+
+  { id:'poly', short:'Poly', title:'Polymorphic associations', minutes:5,
+    check:[
+      {id:'poly-c1',ctx:'<p class="mono">Photos(<span class="pk">photo_id</span>, owner_type, owner_id)</p><p>owner_id holds a People id when owner_type is "person" and a Pages id when it is "page".</p>',q:'Can owner_id be a foreign key?',o:['Yes, to People, since most photos belong to people','No, because it points into two different tables','Yes, as long as owner_type is always filled in'],a:1,why:'A foreign key must point at one table. owner_id points into People on some rows and Pages on others, so the database can\'t check it.',src:'lec3'},
+      {id:'poly-c2',q:'A photo belongs to a person or a page. Which design lets the database check every photo\'s owner?',o:['Two nullable columns, person_id and page_id','One owner_id column with owner_type beside it','A shared parent Account that Photos points at'],a:2,why:'With a shared parent, Photos has one ordinary foreign key to Accounts, so every owner must be a real account. The other designs leave a column unchecked or let both columns be filled.',src:'lec3'}],
+    learn:{ title:'When something links to **this OR that**', go:'Fix the reviews site',
+      idea:'A foreign key can point at only one table. If something links to this OR that, link to a shared parent.',
+      explain:["A foreign key is a promise that its value matches a row in one specific table, and the database checks that promise for you. Trouble starts when a row should point at either one table or another, like a review that is about a book or a movie. One column can't promise to match two different tables, so the database stops checking. The fix is to make both tables kinds of a shared parent and point at the parent, which brings back one ordinary foreign key."],
+      example:`<div class="pair"><div><div class="codeish">${rel('Photos',['*photo_id','owner_type','owner_id'])}</div><p class="cap">Broken: owner_id can point at People or Pages.</p></div><div><div class="codeish">${rel('Accounts',['*account_id'])}<br>${rel('People',['*~account_id','name'])}<br>${rel('Pages',['*~account_id','title'])}<br>${rel('Photos',['*photo_id','~account_id'])}</div><p class="cap">Fixed: Photos points at one table.</p></div></div>`,
+      steps:['owner_id points at People on some rows and Pages on others, so the database can\'t check it.','Make People and Pages kinds of Account.','Photos now points at Accounts only, so every row gets checked.'] },
+    rule:'When something links to "this OR that," give the two a common parent and link to the parent. Then one ordinary foreign key works.',
+    context: ctxbox('Reviews site (Worksheet 5)', `<div class="mono" style="font-size:13px;line-height:1.8">Books(<span class="pk">bid</span>, author, pages)<br>Movies(<span class="pk">vid</span>, director, minutes)<br>Reviews(<span class="pk">rid</span>, date, text)</div>`, 'A review describes a book OR a movie, never both. Referential integrity means every FK value points at a row that really exists.'), panel: BASICS,
+    steps:[
+    { type:'choice', id:'poly-fix', src:'ws', title:'How should **Reviews** point at books and movies?',
+      lead:'Reviews describe a book OR a movie. Pick a fix and see what it allows.',
+      how:['A foreign key hits one table','Does Reviews still hit one?','Spot the row nobody can check'],
+      options:[
+        {label:'Two FK columns, one per table', sub:'Reviews(rid, ..., bid, vid)', verdict:'bad', head:'Messy', why:'Each FK works, but one is always null, and nothing stops a row from filling both or neither without an extra check. Most courses count this as losing referential integrity.',
+          result: tbl('Reviews',['*rid','text','~bid','~vid'],[['1','gripping','3',{v:null}],['2','too long',{v:null},'5'],['3','???',{cls:'broken',v:'3'},{cls:'broken',v:'5'}]])},
+        {label:'A type column', sub:'Reviews(rid, type, bvid)', verdict:'bad', why:'bvid points into Books on some rows and Movies on others. A foreign key can only point at one table, so bvid can\'t be an FK and the database can\'t stop bvid = 99 when book 99 doesn\'t exist.',
+          result: tbl('Reviews',['*rid','text','type','bvid'],[['1','gripping','book','3'],['2','too long','movie','5'],['4','fine','book',{cls:'broken',v:'99'}]])},
+        {label:'A parent entity, Titles', sub:'Both become kinds of Title', verdict:'ok', why:'Reviews points at one table, Titles, so tid is an ordinary FK and every review must describe a real title.',
+          result:`<div class="rels">${[rel('Titles',['*tid','name','year','genre']),rel('Books',['*~tid','author','pages']),rel('Movies',['*~tid','director','minutes']),rel('Reviews',['*rid','date','text','~tid'])].map(x=>`<div>${x}</div>`).join('')}</div>`}],
+      hint:'A foreign key must point at exactly one table. Which fix leaves Reviews pointing at one table?' }
+    ]},
+
+  { id:'practice', short:'Practice', title:'Practice in the quiz format', minutes:10,
+    check:[],   /* practice in the quiz's own format: no quick check, so nobody skips the rehearsal */
+    learn:{ title:'Writing a relation the way the **quiz** wants it', go:'Build 4 relations',
+      idea:'On paper: the entity\'s own columns, its key solid-underlined, copied keys dashed, and nothing that belongs to another entity.',
+      explain:["On the quiz you write each relation by hand, so the format matters as much as the content. A relation lists the entity's own columns, with its primary key underlined with a solid line. Any key copied in from another entity is a foreign key, underlined with a dashed line. A column that describes a different entity stays out, even if it sounds related. When a foreign key points at a table with a two-column key, both columns come across together as one foreign key."],
+      example:`${darkbox(dia(ent('Team',['*name','city']),'1','has','1..*',ent('Player',['*player_id','name'])))}<div class="codeish">${rel('Player',['*player_id','name','~team'])}</div>`,
+      steps:['Player\'s own columns: player_id (the key) and name.','The has line folds into Player, so team comes in with a dashed underline.','city belongs to Team, so it stays out. Here, tap columns to mark them.'] },
+    rule:'Fold every line that has a max of 1, keep many-to-many lines as their own tables, and carry every column of a composite key as one foreign key.',
+    context: ctxbox('Reviews site (Worksheet 5)', dia(ent('Members',['*member_id','name','email']),'1','add','0..*',ent('Titles',['*tid','name','year','genre','status']))+dia(ent('Members'),'1','write','0..*',ent('Reviews',['*rid','date','text']))+dia(ent('Reviews'),'1..*','describe','1',ent('Titles')), 'Books (pages) and Movies (minutes) are kinds of Titles.'), panel: BASICS,
+    steps:[
+    { type:'choice', id:'rv-add', src:'ws', title:'Convert the **add** line',
+      lead:'Members 1 ── add ── 0..* Titles. Each title was added by exactly one member.',
+      how:['Find the 1','Copy that entity\'s key across'],
+      options:[
+        {label:'Copy member_id into Titles', sub:'', verdict:'ok', why:'Max 1 is next to Members, so each title row holds one member.', pulse:'add-l'},
+        {label:'Copy tid into Members', sub:'', verdict:'bad', why:'The number next to Titles is 0..* (many), so a member row would need a list of titles.', pulse:'add-r'},
+        {label:'Its own table', sub:'An Adds table with both keys', verdict:'meh', why:'It works, but one end has max 1, so the expected answer folds it.'}],
+      hint:'Which end of add has a max of 1?' },
+    { type:'choice', id:'rv-describe', src:'ws', title:'Convert the **describe** line',
+      lead:'Reviews 1..* ── describe ── 1 Titles. Careful: the max 1 is on the right this time.',
+      how:['The 1 is on the right this time.'],
+      options:[
+        {label:'Copy rid into Titles', sub:'', verdict:'bad', why:'The number next to Reviews is 1..* (many): a title has many reviews, so that would be a list in one cell.', pulse:'describe-l'},
+        {label:'Copy tid into Reviews', sub:'', verdict:'ok', why:'The number next to Titles is '+n('1')+': each review is about exactly one title.', pulse:'describe-r'}],
+      hint:'Find the 1. It sits next to the entity whose key gets copied.' },
+    { type:'builder', id:'b-titles', src:'ws', title:'Build the **Titles** relation',
+      lead:'Tap each column to mark it. One column doesn\'t belong.',
+      how:['Own columns, key = PK','Copied key = FK','Others\' columns: left out'],
+      rel:'Titles',
+      cols:[
+        {name:'tid', start:0, want:1, ok:'tid is the primary key', bad:'tid should be the primary key: it is the key from the Titles box.'},
+        {name:'name', start:0, want:0, ok:'name is a plain column', bad:'name is a plain fact about the title.'},
+        {name:'year', start:0, want:0, ok:'year is a plain column', bad:'year is a plain fact about the title.'},
+        {name:'genre', start:0, want:0, ok:'genre is a plain column', bad:'genre is a plain fact about the title.'},
+        {name:'status', start:0, want:0, ok:'status is a plain column', bad:'status is a plain fact about the title.'},
+        {name:'member_id', start:0, want:2, ok:'member_id is a foreign key to Members', bad:'member_id came from the add line, so it points at Members: mark it FK only.'},
+        {name:'rid', start:0, want:4, ok:'rid is left out', bad:'rid belongs to Reviews. Titles has no single review (a title has many), so leave it out.'}],
+      model: rel('Titles',['*tid','name','year','genre','status','~member_id']),
+      note:'member_id could also be named added_by. A clear name helps when two lines connect the same two entities.' },
+    { type:'builder', id:'b-messages', src:'wsm', title:'Build the **Message** relation',
+      lead:'Chirp chat app: User 1 ── Sends ── 0..* Message. Each message has exactly one sender.',
+      how:['Same recipe: PK, copied FK, leave out the rest.'],
+      context: ctxbox('Chirp chat app', dia(ent('User',['*id','name','email']),'1','Sends','0..*',ent('Message',['*id','msg','timestamp'])), 'Each message has exactly 1 sender. A user sends any number of messages.'), panel: BASICS,
+      rel:'Message',
+      cols:[
+        {name:'id', start:1, want:1, ok:'id is the primary key', bad:'id should be the only primary key.'},
+        {name:'msg', start:0, want:0, ok:'msg is a plain column', bad:'msg is a plain fact about the message.'},
+        {name:'timestamp', start:0, want:0, ok:'timestamp is a plain column', bad:'timestamp is a plain fact about the message.'},
+        {name:'sender_id', start:0, want:2, ok:'sender_id is a foreign key to User', bad:'Mark sender_id as a foreign key (FK only). It points at the user who sent the message.', badBy:{3:'sender_id should be FK only. One sender sends many messages, so it is not part of the key.'}},
+        {name:'email', start:0, want:4, ok:'email is left out', bad:'email is a fact about the user, so it stays in User. Leave it out.'}],
+      model: rel('Message',['*id','msg','timestamp','~sender_id']),
+      note:'The Receives line also links User and Message but is many-to-many, so it becomes its own table, Receipts(message_id, recipient_id).' },
+    { type:'builder', id:'b-friends', src:'wsm', title:'Build the **Friendships** relation',
+      lead:'User 0..* ── Friends ── 0..* User. Many on both ends, so it gets its own table.',
+      context: ctxbox('Friends', dia(ent('User',['*id','name','email']),'0..*','Friends','0..*',ent('User',['*id'])), 'A user has any number of friends. Both ends are the same table, so the two key columns need different names.'), panel: BASICS,
+      rel:'Friendships',
+      cols:[
+        {name:'user_id', start:0, want:3, ok:'user_id is part of the key and points at User', bad:'user_id is both: part of the primary key and a foreign key to User (PK + FK).'},
+        {name:'friend_id', start:0, want:3, ok:'friend_id is part of the key and points at User', bad:'friend_id is also PK + FK. The pair (user_id, friend_id) is what is unique.'},
+        {name:'name', start:0, want:4, ok:'name is left out', bad:'name is a fact about a user and stays in User.'}],
+      model: rel('Friendships',['*~user_id','*~friend_id']),
+      note:'The worksheet has no official solution for this one, so the name Friendships is my choice. Any clear noun works.' },
+    { type:'builder', id:'b-stay', src:'lec3', title:'Build the **Stay** relation',
+      lead:'Each stay has 1 guest and 1 room. A room\'s key is (building, roomNum) together.',
+      context: ctxbox('Small hotel', dia(ent('Guest',['*guestNum','name']),'1','Books','0..*',ent('Stay',['*stayNum','checkIn','checkOut']))+dia(ent('Stay'),'0..*','in','1..1',ent('Room',['*building','*roomNum','status'])), 'Room has a composite key: building and roomNum together. "Room 204" alone is not unique: both buildings have one.'), panel: BASICS,
+      rel:'Stay',
+      cols:[
+        {name:'stayNum', start:0, want:1, ok:'stayNum is the primary key', bad:'stayNum should be the primary key.'},
+        {name:'checkIn', start:0, want:0, ok:'checkIn is a plain column', bad:'checkIn is a plain fact about the stay.'},
+        {name:'checkOut', start:0, want:0, ok:'checkOut is a plain column', bad:'checkOut is a plain fact about the stay.'},
+        {name:'guestNum', start:0, want:2, ok:'guestNum is a foreign key to Guest', bad:'guestNum came from the Books line: mark it FK only.'},
+        {name:'building', start:0, want:2, ok:'building is part of the foreign key to Room', bad:'building is half of the FK to Room. Mark it FK only; together with roomNum it is one composite foreign key.'},
+        {name:'roomNum', start:0, want:2, ok:'roomNum is part of the foreign key to Room', bad:'roomNum alone does not identify a room, but with building it does. Mark it FK only, as part of one composite FK.'}],
+      model: rel('Stay',['*stayNum','checkIn','checkOut','~guestNum','~building','~roomNum'])+'<p>(building, roomNum) is one composite foreign key to Room, not two separate ones.</p>',
+      note:'A common slip: writing building → Room and roomNum → Room as two separate foreign keys. They only identify a room together.' }
+    ]},
+
+  { id:'quiz', short:'Quiz', title:'Final quiz', minutes:10, type:'quiz', panel: QUIZRULES+BASICS,
+    learn:{ title:'How the **final quiz** works', go:'Start the quiz',
+      idea:'18 mixed questions, each with its own diagram. Pick an answer, then say Sure or Guessing.',
+      example:`<div class="conf-row" aria-hidden="true" style="pointer-events:none"><button tabindex="-1" style="border:2px solid var(--ink)">Sure</button><button tabindex="-1" style="border:2px dashed var(--muted)">Guessing</button></div>`,
+      steps:['Pick an answer (keys 1 to 4 work).','Tap Sure or Guessing (S or G).','Misses and lucky guesses go to your review pile.'] },
+    rule:'Quiz done. Anything you missed or guessed is in your review pile.',
+    questions:[
+      {id:'q1',lv:0,q:'Which of these does NOT belong in a conceptual model?',o:['An entity box called Volunteer','A multiplicity of 0..1 on a line','A foreign key column volunteer_id','An attribute called acres in Garden'],a:2,why:'Foreign keys are database plumbing. They first appear in the relational model.',src:'lec1'},
+      {id:'q2',lv:0,q:'What is the main job of a conceptual model?',o:['Define the data type of every column in each table','Let the customer check the plan before building','Speed up the queries the business runs','List the SQL tables the system will need'],a:1,why:'It is a diagram the customer can check before anything is built.',src:'lec1'},
+      {id:'q3',lv:1,q:'Brightside Tutoring says "Brightside has 40 tutors." Multiplicity or constraint?',o:['Multiplicity','Constraint'],a:1,why:'It is a company-wide total, not "how many per one of something else," so no single line can carry it.',src:'lec1'},
+      {id:'q4',lv:1,q:'A song\'s artist also has a home country, a debut year and a record label. What should Artist be?',o:['An attribute of Song','Its own entity'],a:1,why:'It has facts of its own, so it becomes its own box.',src:'lec2'},
+      {id:'q5',lv:2,q:'What does a lone * mean as a multiplicity?',o:['Exactly one, like 1..1','At least one, the same as 1..*','Any number, including zero','Many, but at least two'],a:2,why:'* is shorthand for 0..*.',src:'ws'},
+      {id:'q6',lv:2,ctx:dia(GD,'1','Contains','1..n',PL),q:'In this diagram, how many gardens does one plot belong to?',o:['Exactly one','At least one','Any number'],a:0,why:'Read the number next to Garden: 1, exactly one.',src:'lec1'},
+      {id:'q7',lv:2,ctx:dia(GD,'1','Contains','1..n',PL),q:'In this diagram, can a garden have zero plots?',o:['Yes','No'],a:1,why:'The number next to Plot is 1..n, and its minimum is 1.',src:'lec1'},
+      {id:'q8',lv:3,ctx:dia(ent('Mentor',['*name']),'1','Guides','0..*',ent('Intern',['*name'])),q:'Where does the foreign key go?',o:['Mentor\'s key into each Intern row','Intern keys into the Mentor row','A separate Guides table is required'],a:0,why:'The 1 sits next to Mentor, so each Intern row needs just one mentor.',src:'lec2'},
+      {id:'q9',lv:3,ctx:dia(ent('Mentor',['*name']),'1','Guides','0..*',ent('Intern',['*name'])),q:'Why can\'t intern keys go into the Mentor table?',o:['Interns have no primary key to copy across','One cell would need several names at once','Foreign keys only point from left to right on a diagram'],a:1,why:'A cell holds one value, and the 0..* next to Intern means a mentor has many interns.',src:'lec2'},
+      {id:'q10',lv:3,ctx:dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number'])),q:'Which conversion of Tended By is correct?',o:['Only volunteer.number in Plot','Only plot_number in Volunteer','Either one','Neither; it needs its own table'],a:2,why:'Max 1 on both ends, so either fold works.',src:'lec3'},
+      {id:'q11',lv:3,ctx:dia(ent('Volunteer',['*number']),'0..*','Reserves','0..*',ent('Raised',['*plot_number'])),q:'What happens to Reserves?',o:['Copy volunteer.number into Raised','Copy plot_number into Volunteer','It keeps its own relation'],a:2,why:'Many on both ends, so no fold works.',src:'lec3'},
+      {id:'q12',lv:4,ctx:`<p class="mono">${rel('Reservations',['*~volunteer.number','*~plot_number','*date_reserved','guest_name'])}</p>`,q:'Why is date_reserved part of the primary key?',o:['A date column must always be part of a key','One volunteer can book one bed on several days','guest_name might be null, so it can\'t be the key'],a:1,why:'Without the date, those two reservations would share a primary key.',src:'lec3'},
+      {id:'q13',lv:4,ctx:`<p>Runners 1..* ── Enter ── * Races, with <b>bib_number</b> and <b>finish_time</b> on the line.</p>`,q:'Where do bib_number and finish_time go?',o:['Runners, beside each runner\'s name','Races, beside each race\'s date','Entries, the line\'s own table'],a:2,why:'Attributes on a line go wherever the line ends up, and many-to-many keeps its own relation.',src:'lec2'},
+      {id:'q14',lv:4,ctx:`<p>Raised is a child of Plot(<span class="pk">plot_number</span>), with one attribute of its own, monthly_fee.</p>`,q:'What is Raised\'s primary key?',o:['A new raised_id column','plot_number, also its FK to Plot','monthly_fee, its own attribute','(plot_number, monthly_fee) together'],a:1,why:'A child takes the parent\'s key as both PK and FK.',src:'lec2'},
+      {id:'q15',lv:6,ctx:`<p class="mono">Reviews(<span class="pk">rid</span>, type, bvid)</p><p>bvid holds a book id when type is "book" and a movie id when type is "movie."</p>`,q:'What is wrong with this design?',o:['Nothing; the type column says which table','bvid can\'t be an FK to one table','rid should be a composite key with type'],a:1,why:'A foreign key must point at a single table.',src:'ws'},
+      {id:'q16',lv:6,q:'Reviews can describe a book or a movie. What is the best fix?',o:['Two nullable FK columns, bid and vid','A type column that says book or movie','A shared parent, Titles'],a:2,why:'Books and Movies become children of Titles, and one FK to Titles works.',src:'ws'},
+      {id:'q17',lv:7,ctx:`<p>Room(<span class="pk">building</span>, <span class="pk">roomNum</span>, status). The two columns together are the key.</p>`,q:'Stay needs to point at one room. What is its foreign key?',o:['roomNum → Room, since it names the room','building → Room and roomNum → Room as two FKs','(building, roomNum) → Room as one FK'],a:2,why:'roomNum alone doesn\'t identify a room, so the FK carries both columns together.',src:'lec3'},
+      {id:'q18',lv:7,ctx:dia(ent('User',['*id']),'0..*','Friends','0..*',ent('User',['*id'])),q:'What does the Friends line become?',o:['A friend_id column in User','Its own relation with two FKs to User','Nothing; a line back to the same table isn\'t converted'],a:1,why:'It is many-to-many, so it keeps its own relation, like Friendships(user_id, friend_id).',src:'wsm'}
+    ],
+    checklist:['One relation per entity: name, attributes, primary key underlined.','Each inheritance child: the parent\'s key (as PK and FK) plus its own attributes.','Each line: find the MAX on each end. Max 1 on one end: copy that end\'s key into the other relation. Max 1 on both: either way. Many on both: its own relation, PK = both keys, named as a noun.','Line attributes go wherever the line ended up. Ask if one must join the PK to keep rows unique.','Composite key on the target? The FK carries all its columns, as one FK.','Dashed underline for foreign keys. No FKs or data types in a conceptual model.']
+  }]
+};
+
+/* ===================== END CONTENT =====================
+   ENGINE (identical in every lab; edit LAB above, not this)
+   ===================================================================== */
+(function(){
+const ENGINE='1.9.1';   /* study-lab engine version; bump with VERSION */
+orderAnswers(LAB);   /* shuffle answer positions once, seeded by id (see the helper above BEGIN CONTENT) */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='lab:'+LAB.course+':'+LAB.quiz;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({lv:S.lv,st:S.st,view:S.view,cleared:S.cleared,streak:S.streak,best:S.best,rules:S.rules,missed:S.missed,guessed:S.guessed,sortDone:S.sortDone,builder:S.builder,quiz:S.quiz,kiv:S.kiv,fx:S.fx,learned:S.learned,checks:S.checks,ord:2}))}catch(e){}};
+const saved=load();
+/* progress saved under an older answer order stores positions that no longer match: drop just those.
+   ord 1 (engine 1.4.0) shuffled choice, grid, ces and quiz; ord 2 (1.6.0) also sort items, builder columns and clause slots. */
+if(saved&&saved.ord!==2){ const typed={}; LAB.levels.forEach(l=>(l.steps||[]).forEach(s=>typed[s.id]=s.type));
+  const drop=saved.ord===1?['sort','builder','clause']:['sort','builder','clause','grid','ces'];
+  Object.keys(saved.builder||{}).forEach(id=>{ if(drop.includes(typed[id])) delete saved.builder[id]; });
+  saved.sortDone={}; if(saved.ord!==1) saved.quiz=null; }
+const S=Object.assign({lv:0,st:0,view:null,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,kiv:false,fx:true,best:0,checks:{}},saved||{});
+if(!S.checks) S.checks={};
+/* quick check: 1 to 3 questions at the top of a level. Right and sure on all of them, and the student may skip the level.
+   It runs once per level (Start over resets it), never touches the streak or the review pile, and the quiz level has none. */
+const hasCheck=i=>{ const l=LAB.levels[i]; return !!l&&l.type!=='quiz'&&Array.isArray(l.check)&&l.check.length>0; };
+function entryView(i){ const l=LAB.levels[i], k=S.checks[i];
+  if(hasCheck(i)&&!(k&&k.result)&&!S.cleared.includes(i)&&!S.learned[i]) return 'check';
+  return (l.learn&&!S.learned[i])?'learn':'step'; }
+if(!S.view) S.view=entryView(0);
+S.picks={}; S.lstep={}; S.hint=false; S.gain=false; S.animate=true; S.after=[]; S.milestone=0; S.justCleared=-1; S.resumed=!!(saved&&(saved.lv||saved.st)); S.resetArm=false; S.drawer=null;
+const hm=(location.hash||'').match(/^#L(\d+)$/); if(hm){const i=+hm[1]-1; if(LAB.levels[i]){S.lv=i;S.st=0;S.view=entryView(i);S.resumed=false;}}
+const LV=()=>LAB.levels[S.lv];
+const isQuiz=()=>LV().type==='quiz';
+const STEP=()=>LV().steps?LV().steps[S.st]:null;
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="hl sweep">$1</span>');
+const srcTag=k=>k?`<span class="src" title="Source">${esc(SRC[k]||k)}</span>`:'';
+const flame='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"></path></svg>';
+
+/* ---------- celebrations ----------
+   Scale with the win: small burst for a right answer, rain for a cleared level, cannons for a great quiz.
+   Canvas overlay with pointer-events:none, about 1.5s, skipped when reduced motion is on or Celebrations is off. */
+const FX_COLORS=['#3b5bff','#ffb547','#3fd39a','#ff8f7f','#fff27a','#9b8cff'];
+const fxOK=()=>S.fx!==false&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fx(kind, at){
+  if(!fxOK())return;
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const c=document.createElement('canvas'); c.className='fx'; c.setAttribute('aria-hidden','true'); c.width=W*dpr; c.height=H*dpr; document.body.appendChild(c);
+  const g=c.getContext('2d'); g.scale(dpr,dpr);
+  const P=[]; const R=(a,b)=>a+Math.random()*(b-a);
+  const add=(x,y,ang,spd,n,size)=>{for(let i=0;i<n;i++){const a=ang+R(-.5,.5)*(kind==='burst'?Math.PI*2:.9);const v=spd*R(.5,1);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:R(0,6.28),vr:R(-.3,.3),w:R(size*.6,size),h:R(size*.35,size*.6),c:FX_COLORS[i%FX_COLORS.length],s:Math.random()<.3?1:0,t:R(0,6.28)})}};
+  if(kind==='burst'){ const r=at&&at.getBoundingClientRect?at.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0}; add(r.left+r.width/2,r.top+r.height/2,0,7,26,9); }
+  else if(kind==='rain'){ for(let i=0;i<130;i++)P.push({x:R(0,W),y:R(-H*.4,-10),vx:R(-1.5,1.5),vy:R(2,5),r:R(0,6.28),vr:R(-.2,.2),w:R(7,11),h:R(4,7),c:FX_COLORS[i%6],s:Math.random()<.25?1:0,t:R(0,6.28)}); }
+  else { add(0,H,-Math.PI/3,R(17,21),90,11); add(W,H,-Math.PI*2/3,R(17,21),90,11); }
+  const t0=performance.now(), life=kind==='burst'?1100:kind==='rain'?2200:2600;
+  (function frame(now){ const k=(now-t0)/life; g.clearRect(0,0,W,H);
+    for(const p of P){ p.vy+=kind==='rain'?.04:.32; p.vx*=.985; p.vy*=kind==='rain'?.995:.985; p.x+=p.vx+Math.sin(p.t+=.1)*.6; p.y+=p.vy; p.r+=p.vr;
+      g.save(); g.globalAlpha=Math.max(0,1-Math.max(0,k-.6)/.4); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c;
+      if(p.s){g.beginPath();g.arc(0,0,p.w/3,0,6.28);g.fill()} else g.fillRect(-p.w/2,-p.h/2,p.w,Math.abs(Math.cos(p.t))*p.h+1); g.restore(); }
+    if(k<1)requestAnimationFrame(frame); else c.remove(); })(t0);
+}
+function later(f){ S.after.push(f); }
+function bumpStreak(){ S.streak++; S.gain=true; if(S.streak>(S.best||0))S.best=S.streak; if(S.streak%5===0){ S.milestone=S.streak; later(()=>fx('burst',document.getElementById('streak'))); } }
+
+/* ---------- rail ---------- */
+function renderRail(){
+  const lv=LV(), st=STEP();
+  let panel=(st&&st.panel)||lv.panel||'';
+  if(isQuiz()){ panel = lv.panel || QUIZRULES; }
+  const tiles=LAB.levels.map((l,i)=>{ const tested=!!(S.checks[i]&&S.checks[i].skipped); const c=[ 'tile', S.cleared.includes(i)?'cleared':'', tested?'tested':'', i===S.lv?'current':'', l.type==='quiz'?'quiz':'', i===S.justCleared?'just':'' ].join(' '); return `<button class="${c}" data-go="${i}" title="Level ${i+1}: ${esc(l.title)} · about ${l.minutes} min${tested?' · skipped after the quick check':''}" aria-label="Level ${i+1}: ${esc(l.title)}${S.cleared.includes(i)?(tested?', skipped after the quick check':', cleared'):''}">${l.type==='quiz'?'QUIZ':i+1}</button>`; }).join('');
+  $('#rail').dataset.open=S.kiv; $('#rail').innerHTML=`
+    <div class="brand-row"><div class="brand"><div class="brand-mark">${esc(LAB.mark)}</div><div><small>${esc(LAB.course)} · ${esc(LAB.quiz.toUpperCase())} · L${S.lv+1}/${LAB.levels.length}</small><b>${esc(LAB.name)}</b></div></div>
+    <button class="kiv-toggle" id="kiv-toggle" aria-expanded="${S.kiv}" aria-controls="rail">${S.kiv?'Less':'More'} <span aria-hidden="true">${S.kiv?'▴':'▾'}</span></button></div>
+    <div class="eyebrow kiv-label">Keep in view</div>
+    <div class="kiv" id="kiv" data-open="${S.kiv}">${panel}</div>
+    <div class="tiles-wrap">
+      <div class="tiles-meta"><span>Level ${S.lv+1} of ${LAB.levels.length} · ${esc(lv.short)}</span><span>${S.cleared.length} cleared</span></div>
+      <div class="tiles" style="--n:${LAB.levels.length}">${tiles}</div>
+      <div class="fx-row"><button class="rail-btn" data-drawer="rules">Rules so far (${S.rules.length})</button><button class="rail-btn" id="fx-toggle" aria-pressed="${S.fx!==false}" style="flex:0 0 auto">Celebrations: ${S.fx!==false?'On':'Off'}</button></div>
+    </div>`;
+}
+
+/* ---------- status row ---------- */
+function statusRow(){
+  const lv=LV(); let dots='';
+  if(S.view==='learn'||S.view==='check'){ dots='<div></div>'; }
+  else if(!isQuiz()&&S.view!=='cleared'){ dots=`<div class="dots" role="img" aria-label="Step ${S.st+1} of ${lv.steps.length}">${lv.steps.map((_,i)=>`<span class="${i<S.st?'done':i===S.st?'now':''}"></span>`).join('')}</div>`; }
+  else dots='<div></div>';
+  const missN=Object.keys(S.missed).length+Object.keys(S.guessed).length;
+  const resume=S.resumed?`<div class="resume" id="resume">Picked up where you left off. <button class="linkbtn" id="startover">${S.resetArm?'Tap again to erase progress':'Start over'}</button></div>`:'';
+  return `<div class="status">${dots}<div class="status-r">${resume}<div class="streak${S.streak>=3?' hot':''}${S.gain?' flare':''}" id="streak" title="Quiz answers and fully correct practice answers in a row. Best: ${S.best||0}">${flame}<span>Streak ${S.streak}</span>${S.milestone?`<span class="milestone popnow">${S.milestone} in a row!</span>`:S.gain?'<span class="plus popnow">+1</span>':''}</div><button class="pill" data-drawer="missed">Review pile (${missN})</button></div></div>`;
+}
+
+/* ---------- step renderers ---------- */
+function verdictHTML(o, delayed){
+  const icon={ok:'✓',bad:'✕',meh:'~'}[o.verdict];
+  const head=o.head||{ok:'Works',bad:'Not quite',meh:'Works, but not the expected answer'}[o.verdict];
+  return `<div class="verdict" data-verdict="${o.verdict}"><span class="badge ${o.verdict} ${delayed?'pop':'popnow'}" aria-hidden="true">${icon}</span><div class="vtext"><h2 class="${o.verdict}">${esc(head)}</h2><p>${o.why}</p>${o.note?`<div class="hand">${esc(o.note)}</div>`:''}</div></div>`;
+}
+/* a step's own context wins (even ''), else the level's: one box under the question with everything it uses */
+const ctxOf=st=>st.context!==undefined?st.context:(LV().context||'');
+const R={};
+R.info=st=>({ body:`<div class="card fade">${st.html}</div>`, done:()=>true });
+R.choice=st=>{
+  const p=S.picks[st.id];
+  const opts=st.options.map((o,i)=>`<button class="opt ${p===i?'sel':''}" data-opt="${i}" aria-pressed="${p===i}"><span class="num">${i+1}</span><span class="opt-t"><b>${o.label.startsWith('<')?o.label:esc(o.label)}</b>${o.sub?`<span>${esc(o.sub)}</span>`:''}</span></button>`).join('');
+  let res;
+  if(p===undefined) res=`<div class="empty"><div class="ph"><i></i><i></i></div><div>Pick an option above. The result appears here.</div>${LV().id==='playground'?'<small>Trying wrong options here never breaks your streak.</small>':''}</div>`;
+  else { const o=st.options[p]; res=`<div class="fade" style="display:flex;flex-direction:column;gap:18px">${o.result||''}${verdictHTML(o, !!o.result)}</div>`; }
+  return { body:`<div class="opts">${opts}</div><div class="card result" id="result" aria-live="polite">${res}${S.hint&&st.hint?`<div class="hint fade"><b>Hint:</b> ${st.hint}</div>`:''}</div>`,
+    done:()=>p!==undefined&&st.options[p].verdict!=='bad', gateText:'Find an option that works to continue' };
+};
+R.sort=st=>{
+  const d=S.sortDone[st.id]||{};
+  const rows=st.items.map((it,i)=>{ const a=d[i]; const fb=a===undefined?'':`<div class="sfb ${a===it[1]?'ok':'bad'}">${a===it[1]?'Right. ':'Not that one. '}${esc(it[2])}</div>`;
+    return `<div class="srow ${a===it[1]?'done':''}" data-sort-item="${i}"><div>${esc(it[0])}${fb}</div><div class="sbtns">${st.buttons.map((b,bi)=>`<button class="sbtn ${a===bi?(bi===it[1]?'right':'wrong'):''}" data-ans="${bi}">${esc(b)}</button>`).join('')}</div></div>`; }).join('');
+  const all=st.items.every((it,i)=>d[i]===it[1]);
+  return { body:`<div class="sort">${rows}</div>`, done:()=>all, gateText:'Sort every item correctly to continue' };
+};
+const TAGS=['plain','PK','FK','PK + FK','left out'];
+function bstate(st){ if(!S.builder[st.id]) S.builder[st.id]={modes:(st.cols||st.slots).map(c=>c.start||0),checked:false,revealed:false,scored:false}; return S.builder[st.id]; }
+function bresults(st,b){ return (st.cols||st.slots).map((c,i)=>{ const m=b.modes[i], ok=m===c.want; return {ok, text: ok?c.ok:((c.badBy&&c.badBy[m])||c.bad)}; }); }
+R.builder=st=>{
+  const b=bstate(st), res=bresults(st,b), score=res.filter(r=>r.ok).length, all=score===res.length;
+  const chips=st.cols.map((c,i)=>{ const m=b.modes[i], pk=m===1||m===3, fk=m===2||m===3; return `<button class="chipb ${m>0&&m<4?'on':''} ${m===4?'out':''}" data-chip="${i}" aria-label="${esc(c.name)}: ${TAGS[m]}. Tap to change."><span class="lbl ${pk?'pk':''} ${fk?'fk':''}">${esc(c.name)}</span><span class="ctag">${TAGS[m]}</span></button>`; }).join('');
+  const show=(b.checked&&all)||b.revealed;
+  const checklist=b.checked?`<div class="rise" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:18px">Checklist</h3><span class="mono" style="color:var(--muted)">${score} of ${res.length}</span></div>${res.map(r=>`<div class="check ${r.ok?'ok':'bad'}"><span class="ci" aria-hidden="true">${r.ok?'✓':'✕'}</span><span>${esc(r.text)}</span></div>`).join('')}${all?'':'<p style="font-size:14px;color:var(--muted)">Fix the red lines and check again. A fully correct answer adds to your streak.</p>'}</div>`
+    :`<div class="empty" style="font-size:16px">Build your answer, then press Check. A checklist of what a full answer needs shows up here.</div>`;
+  const model=show?`<div class="model rise" id="model"><h3 style="font-size:18px">Model answer</h3><div class="rel">${st.model}</div>${st.note?`<p>${esc(st.note)}</p>`:''}</div>`
+    :`<div class="hidden-model"><h3 style="font-size:18px">Model answer is hidden</h3><p style="color:var(--muted);font-size:15px;max-width:34ch">It opens when every line is right, so you get a real second try first.</p><button class="ghost" id="reveal">Show it anyway</button></div>`;
+  return { body:`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px">Your answer</h3><span style="font-size:14px;color:var(--muted)">Tap a column to cycle: plain → PK → FK → PK + FK → left out</span></div><div class="bline"><b>${esc(st.rel)} (</b>${chips}<b>)</b></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="check">Check my answer<span class="key">Enter</span></button><button class="ghost" id="askc">Copy a question for Claude</button><span id="askc-msg" style="font-size:14px;color:var(--muted)"></span></div></div><div class="bgrid"><div class="card">${checklist}</div>${model}</div>`,
+    done:()=>(b.checked&&all)||b.revealed, gateText:'Get every line right (or show the answer) to continue' };
+};
+
+/* ---------- more step types ----------
+   H.<type>(target, step) handles that type's own clicks and returns true when it did.
+   It runs before the shared handlers, so #check and #reveal fall through to the builder's
+   unless a type handles them itself. State lives in S.builder[step.id] (saved, and cleared by Start over).
+   To add a type: R.<type> for the screen, H.<type> for its clicks, CSS in the lab-specific styles,
+   and a walker branch plus answer-key lines in gate.py. */
+const H={};
+
+/* clause: fill-in-the-pieces code. {pre, slots:[{label, opts:[...], start, want, ok, bad, badBy?}], post, model, note,
+   preview?: modes => HTML (the real output for these choices; mark wrong cells with class "dup"), or previews:{'0-1':HTML}} */
+R.clause=st=>{
+  const b=bstate(st), res=bresults(st,b), score=res.filter(r=>r.ok).length, all=score===res.length;
+  const chips=st.slots.map((c,i)=>`<button class="chipb on" data-slot="${i}" aria-label="${esc(c.label)}: ${esc(c.opts[b.modes[i]])}. Tap to change."><span class="lbl">${esc(c.opts[b.modes[i]])}</span><span class="ctag">${esc(c.label)}</span></button>`).join('');
+  const show=(b.checked&&all)||b.revealed;
+  const checklist=b.checked?`<div class="rise" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:18px">Checklist</h3><span class="mono" style="color:var(--muted)">${score} of ${res.length}</span></div>${res.map(r=>`<div class="check ${r.ok?'ok':'bad'}"><span class="ci" aria-hidden="true">${r.ok?'✓':'✕'}</span><span>${esc(r.text)}</span></div>`).join('')}${all?'':'<p style="font-size:14px;color:var(--muted)">Fix the red lines and check again. A fully correct answer adds to your streak.</p>'}</div>`
+    :`<div class="empty" style="font-size:16px">Build it, then press Check. A checklist${st.preview||st.previews?' and the real output':''} show up here.</div>`;
+  const model=show?`<div class="model rise" id="model"><h3 style="font-size:18px">Model answer</h3><div class="rel">${esc(st.model)}</div>${st.note?`<p>${esc(st.note)}</p>`:''}</div>`
+    :`<div class="hidden-model"><h3 style="font-size:18px">Model answer is hidden</h3><p style="color:var(--muted);font-size:15px;max-width:34ch">It opens when every piece is right, so you get a real second try first.</p><button class="ghost" id="reveal">Show it anyway</button></div>`;
+  const om=clauseModes(st,b.modes), pv=typeof st.preview==='function'?st.preview(om):(st.previews||{})[om.join('-')];
+  const prev=b.checked&&pv?`<div class="card rise" id="preview"><h3 style="font-size:16px">What yours returns <span style="font-weight:400;color:var(--muted);font-size:14px">(red = wrong for this task)</span></h3>${pv}</div>`:'';
+  return { body:`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px">${esc(st.boxTitle||'Your answer')}</h3><span style="font-size:14px;color:var(--muted)">Tap a piece to cycle through choices</span></div><div class="bline"><b>${esc(st.pre||'')}</b>${chips}<b>${esc(st.post||'')}</b></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="check">Check my answer<span class="key">Enter</span></button></div></div>${prev}<div class="bgrid"><div class="card">${checklist}</div>${model}</div>`,
+    done:()=>(b.checked&&all)||b.revealed, gateText:'Get every piece right (or show the answer) to continue' };
+};
+H.clause=(t,st)=>{ if(t.dataset.slot===undefined) return false; const b=bstate(st), i=+t.dataset.slot; b.modes[i]=(b.modes[i]+1)%st.slots[i].opts.length; render(); const el=document.querySelector(`[data-slot="${i}"]`); if(el)el.focus(); return true; };
+
+/* grid: compare the cases. {cases:['1991 Gulf War','2003 Iraq War'], rowHead, rows:[{label, opts:[...], ans:[index per case], why:[text per case]}]} */
+function gstate(st){ if(!S.builder[st.id]) S.builder[st.id]={picks:{}}; return S.builder[st.id]; }
+const gAll=(st,g)=>st.rows.every((r,ri)=>st.cases.every((_,ci)=>g.picks[ri+'-'+ci]===r.ans[ci]));
+R.grid=st=>{
+  const g=gstate(st), nc=st.cases.length;
+  const head=`<div class="ghead" style="--gc:${nc}" aria-hidden="true"><span>${esc(st.rowHead||'')}</span>${st.cases.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`;
+  const rows=st.rows.map((r,ri)=>{
+    const cells=st.cases.map((c,ci)=>{ const k=ri+'-'+ci, p=g.picks[k], a=r.ans[ci];
+      if(p===a) return `<div class="gcell" data-gcell="${k}"><span class="gcase">${esc(c)}</span><span class="gval">✓ ${esc(r.opts[a])}</span><div class="sfb ok">${esc(r.why[ci])}</div></div>`;
+      return `<div class="gcell" data-gcell="${k}"><span class="gcase">${esc(c)}</span><div class="gbtns">${r.opts.map((o,oi)=>`<button class="sbtn ${p===oi?'wrong':''}" data-gpick="${oi}" aria-label="${esc(c)}, ${esc(r.label)}: ${esc(o)}">${esc(o)}</button>`).join('')}</div>${p!==undefined?`<div class="sfb bad">Not that one. ${esc(r.why[ci])}</div>`:''}</div>`; }).join('');
+    const done=st.cases.every((_,ci)=>g.picks[ri+'-'+ci]===r.ans[ci]);
+    return `<div class="grow ${done?'done':''}" style="--gc:${nc}" data-grow="${ri}"><div class="glabel">${esc(r.label)}</div>${cells}</div>`; }).join('');
+  const all=gAll(st,g);
+  return { body:`<div class="gwrap" id="gwrap">${head}${rows}</div>`, done:()=>all, gateText:'Fill every cell correctly to continue' };
+};
+H.grid=(t,st)=>{ if(t.dataset.gpick===undefined) return false; const cell=t.closest('[data-gcell]'); if(!cell) return false;
+  const g=gstate(st), was=gAll(st,g); g.picks[cell.dataset.gcell]=+t.dataset.gpick; if(gAll(st,g)&&!was) later(()=>fx('burst',document.getElementById('gwrap'))); render(); return true; };
+
+/* ces: claim / evidence / so what, for short answers. {prompt, claims:[{t, v:'ok'|'bad'|'meh', why}], evidence:[{t, want:true|false, why}],
+   sowhat:[{t, v, why}], model (HTML outline), note?} */
+function cstate(st){ if(!S.builder[st.id]) S.builder[st.id]={claim:null,ev:[],so:null,checked:false,revealed:false,scored:false}; return S.builder[st.id]; }
+function cresults(st,c){
+  const one=(arr,i,name)=>{ if(i===null||i===undefined) return {ok:false,text:`Pick a ${name}.`}; const o=arr[i]; return {ok:o.v!=='bad',text:`${name[0].toUpperCase()+name.slice(1)}: ${o.why}`}; };
+  return [one(st.claims,c.claim,'claim')]
+    .concat(st.evidence.map((e,i)=>{ const on=c.ev.includes(i), ok=on===e.want; return {ok, text:`${ok?(e.want?'Uses':'Leaves out'):(e.want?'Missing':'Doesn\'t belong')}: ${e.t}. ${e.why}`}; }))
+    .concat([one(st.sowhat,c.so,'so what')]);
+}
+R.ces=st=>{
+  const c=cstate(st), res=cresults(st,c), score=res.filter(r=>r.ok).length, all=score===res.length;
+  const part=(h,inner)=>`<div class="cpart"><h3>${h}</h3>${inner}</div>`;
+  const pick=(arr,cur,attr)=>`<div class="copts">${arr.map((o,i)=>`<button class="copt ${cur===i?'on':''}" ${attr}="${i}" aria-pressed="${cur===i}">${esc(o.t)}</button>`).join('')}</div>`;
+  const evs=`<div class="evs">${st.evidence.map((e,i)=>`<button class="ev ${c.ev.includes(i)?'on':''}" data-cev="${i}" aria-pressed="${c.ev.includes(i)}">${esc(e.t)}</button>`).join('')}</div>`;
+  const show=(c.checked&&all)||c.revealed;
+  const checklist=c.checked?`<div class="rise" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:18px">Checklist</h3><span class="mono" style="color:var(--muted)">${score} of ${res.length}</span></div>${res.map(r=>`<div class="check ${r.ok?'ok':'bad'}"><span class="ci" aria-hidden="true">${r.ok?'✓':'✕'}</span><span>${esc(r.text)}</span></div>`).join('')}${all?'':'<p style="font-size:14px;color:var(--muted)">Fix the red lines and check again. A fully correct answer adds to your streak.</p>'}</div>`
+    :`<div class="empty" style="font-size:16px">Build your answer, then press Check. A checklist of what a full answer needs shows up here.</div>`;
+  const model=show?`<div class="model rise" id="model"><h3 style="font-size:18px">Model outline</h3><div class="mtext">${st.model}</div>${st.note?`<p>${esc(st.note)}</p>`:''}</div>`
+    :`<div class="hidden-model"><h3 style="font-size:18px">Model outline is hidden</h3><p style="color:var(--muted);font-size:15px;max-width:34ch">It opens when every line is right, so you get a real second try first.</p><button class="ghost" id="reveal">Show it anyway</button></div>`;
+  return { body:`<div class="card">${st.prompt?`<div class="context"><b>Prompt:</b> ${esc(st.prompt)}</div>`:''}${part('1 · Pick the claim',pick(st.claims,c.claim,'data-cclaim'))}${part('2 · Tap every fact that backs it',evs)}${part('3 · Pick the so what',pick(st.sowhat,c.so,'data-cso'))}<div><button class="btn" id="check">Check my answer<span class="key">Enter</span></button></div></div><div class="bgrid"><div class="card">${checklist}</div>${model}</div>`,
+    done:()=>(c.checked&&all)||c.revealed, gateText:'Get every line right (or show the outline) to continue' };
+};
+H.ces=(t,st)=>{ const c=cstate(st), d=t.dataset;
+  if(d.cclaim!==undefined){ c.claim=+d.cclaim; render(); return true; }
+  if(d.cev!==undefined){ const i=+d.cev; c.ev=c.ev.includes(i)?c.ev.filter(x=>x!==i):c.ev.concat(i); render(); const el=document.querySelector(`[data-cev="${i}"]`); if(el)el.focus(); return true; }
+  if(d.cso!==undefined){ c.so=+d.cso; render(); return true; }
+  if(t.id==='check'){ c.checked=true; S.animate=true; const all=cresults(st,c).every(r=>r.ok); if(all&&!c.scored&&!c.revealed){ c.scored=true; bumpStreak(); later(()=>fx('burst',document.getElementById('model'))); } render(); return true; }
+  if(t.id==='reveal'){ c.revealed=true; S.animate=true; render(); return true; }
+  return false; };
+
+/* sandbox: the playground. Free play on the course's own tables; not graded, no streak.
+   {start:{Table:{cols:['*key','col',...], rows:[[...],...]}}, controls?:[{id, label, opts:[...], start}],
+    code?: ctl => text (the code as the switches currently set it), goal?, tries? (statements before Next, default 2),
+    actions:[{label, run:(db, ctl) => ({log:[sentences], changed?:{Table:[row indexes]}, error?:sentence})}]}
+   run gets a copy of the tables (db[Table].rows) and the switches by option text (ctl.where === 'old.dname'), changes
+   the copy, and explains what happened in plain sentences. An error throws the copy away, like Postgres undoing the
+   whole statement. Compute real behavior and check it against the real system for every switch setting. */
+const sbCopy=x=>JSON.parse(JSON.stringify(x));
+function sbState(st){ if(!S.builder[st.id]) S.builder[st.id]={db:sbCopy(st.start),ctl:Object.fromEntries((st.controls||[]).map(c=>[c.id,c.start||0])),log:[],n:0,changed:null}; return S.builder[st.id]; }
+const sbCtl=(st,b)=>Object.fromEntries((st.controls||[]).map(c=>[c.id,c.opts[b.ctl[c.id]]]));
+R.sandbox=st=>{
+  const b=sbState(st), ctl=sbCtl(st,b);
+  const controls=(st.controls||[]).map(c=>`<div class="sbx-ctl"><span class="sbx-lbl">${esc(c.label)}</span><div class="gbtns">${c.opts.map((o,i)=>`<button class="sbtn${b.ctl[c.id]===i?' sbx-on':''}" data-sbc="${esc(c.id)}" data-sbv="${i}" aria-pressed="${b.ctl[c.id]===i}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  const code=st.code?`<div class="sbx-code">${codeblock(st.code(ctl))}</div>`:'';
+  const acts=st.actions.map((a,i)=>`<button class="sbx-act" data-sba="${i}"><span aria-hidden="true">▶</span> ${esc(a.label)}</button>`).join('');
+  const tables=Object.entries(b.db).map(([name,t])=>{ const ch=(b.changed&&b.changed[name])||[]; return tbl(name, t.cols, t.rows.length?t.rows.map((r,ri)=>r.map(v=>({v:v===null?null:String(v), cls:ch.includes(ri)?'new':''}))):[t.cols.map((_,i)=>i===0?{html:'<span style="color:var(--muted)">(no rows)</span>'}:'')]); }).join('');
+  const log=b.log.length?`<div class="sbx-log" id="sbx-log">${b.log.slice(-4).reverse().map((e,i)=>`<div class="sbx-entry${e.err?' err':''}${i===0?' rise':''}"><div class="sbx-stmt">${esc(e.stmt)}</div>${e.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>`
+    :`<div class="empty" style="font-size:16px;min-height:80px">Run a statement. What happened, and why, shows up here.</div>`;
+  const need=st.tries||2;
+  /* desktop: statements on the left, results pinned on the right; phone: results above the statements, so a tap shows its effect */
+  return { body:`${st.goal?`<p class="sbx-goal"><b>Try this:</b> ${esc(st.goal)}</p>`:''}<div class="sbx-grid"><div class="card sbx sbx-left"><h3 style="font-size:16px">Run a statement</h3><div class="sbx-acts">${acts}</div><div><button class="ghost" id="sbx-reset">Reset the tables</button></div>${controls?`<h3 style="font-size:16px">Switch the trigger code</h3>${controls}`:''}${code}</div>
+    <div class="sbx-right"><div class="card"><h3 style="font-size:16px">The tables now</h3><div class="flow" id="sbx-tables">${tables}</div><p style="font-size:14px;color:var(--muted)">Rows the last statement changed are tinted.</p></div><div class="card"><h3 style="font-size:16px">What happened</h3>${log}</div></div></div>`,
+    done:()=>b.n>=need, gateText:`Run at least ${need} statements to continue` };
+};
+H.sandbox=(t,st)=>{ const b=sbState(st), d=t.dataset;
+  if(d.sbc!==undefined){ b.ctl[d.sbc]=+d.sbv; render(); const el=document.querySelector(`[data-sbc="${d.sbc}"][data-sbv="${d.sbv}"]`); if(el)el.focus(); return true; }
+  if(t.id==='sbx-reset'){ b.db=sbCopy(st.start); b.log=[]; b.changed=null; render(); return true; }
+  if(d.sba===undefined) return false;
+  const a=st.actions[+d.sba], db=sbCopy(b.db); let r;
+  try{ r=a.run(db, sbCtl(st,b))||{}; }catch(e){ r={error:'The page hit a problem running this one ('+e.message+').'}; }
+  if(r.error){ b.log.push({stmt:a.label, lines:(r.log||[]).concat([r.error]), err:true}); b.changed=null; }
+  else { b.db=db; b.changed=r.changed||null; b.log.push({stmt:a.label, lines:r.log||[]}); }
+  if(b.log.length>20) b.log=b.log.slice(-20);
+  b.n++; S.animate=true; render();
+  /* on a phone the results sit above the statements: bring them into view; on desktop they stay pinned beside them */
+  const narrow=window.matchMedia&&matchMedia('(max-width: 900px)').matches, right=document.querySelector('.sbx-right');
+  if(narrow&&right){ try{right.scrollIntoView({block:'start',behavior:fxOK()?'smooth':'auto'})}catch(e){right.scrollIntoView()} }
+  else { const btn=document.querySelector(`[data-sba="${d.sba}"]`); if(btn) btn.focus({preventScroll:true}); }
+  return true; };
+
+/* ---------- quiz ---------- */
+function qInit(ids){ S.quiz={order:ids||LV().questions.map(q=>q.id),i:0,ans:{},mode:ids?'review':'all'}; }
+function curQ(){ if(!S.quiz)qInit(); const id=S.quiz.order[S.quiz.i]; return LV().questions.find(q=>q.id===id); }
+function renderQuiz(){
+  const L=LV(); if(!S.quiz)qInit();
+  const Z=S.quiz;
+  if(Z.i>=Z.order.length) return renderQuizEnd();
+  const q=curQ(), a=Z.ans[q.id]||{};
+  const revealed=a.pick!==undefined&&a.conf;
+  const bar=Z.order.map((id,i)=>{ const x=Z.ans[id]; return `<i class="${i===Z.i?'now':x&&x.conf?(x.ok?'ok':'bad'):''}"></i>`; }).join('');
+  const opts=q.o.map((t,i)=>{ let c=''; if(!revealed&&a.pick===i)c='sel'; if(revealed&&i===q.a)c='right'; if(revealed&&a.pick===i&&i!==q.a)c='wrong'; if(revealed&&i!==q.a&&a.pick!==i)c='dim'; const badge=revealed&&i===q.a?'✓':revealed&&a.pick===i?'✕':i+1; return `<button class="opt ${c}" data-qopt="${i}" ${revealed?'disabled':''}><span class="num">${badge}</span><span class="opt-t"><b style="font:700 17px/1.35 var(--f-body)">${esc(t)}</b></span></button>`; }).join('');
+  let below='';
+  if(a.pick!==undefined&&!a.conf) below=`<div class="card conf rise"><h3 style="font-size:17px;font-family:var(--f-body);font-weight:700">How sure are you?</h3><div class="conf-row"><button id="conf-sure">Sure<span class="key">S</span></button><button id="conf-guess">Guessing<span class="key">G</span></button></div><p style="font-size:14px;color:var(--muted)">Guesses go to your review pile, even when they are right.</p></div>`;
+  if(revealed){ const ok=a.ok; const head=ok?(a.conf==='guess'?'Correct, but a guess':'Correct'):'Not quite';
+    below=`<div class="card rise" aria-live="polite">${verdictHTML({verdict:ok?'ok':'bad',head,why:esc(q.why)+(ok&&a.conf==='guess'?' Worth one more look before the quiz.':'')},false)}${(!ok||a.conf==='guess')?`<p style="font-size:14px;color:var(--muted)">Added to your review pile. <button class="linkbtn" data-go="${q.lv}">Review Level ${q.lv+1}: ${esc(LAB.levels[q.lv].title)}</button></p>`:''}</div>`; }
+  return { head:`<div class="task"><div class="qbar" style="--q:${Z.order.length}">${bar}</div><span class="src" style="align-self:flex-start">${Z.mode==='review'?'Review round':'Final quiz'} · question ${Z.i+1} of ${Z.order.length} · ${esc(SRC[q.src]||'')}</span><h1 style="font-size:clamp(24px,2.8vw,32px)">${esc(q.q)}</h1></div>`,
+    body:`${q.ctx?`<div class="context dark">${q.ctx}</div>`:''}<div class="opts" style="grid-template-columns:minmax(0,1fr)">${opts}</div>${below}`,
+    done:()=>revealed, gateText:'Answer to continue', nextLabel: Z.i===Z.order.length-1?'See results':'Next question' };
+}
+function renderQuizEnd(){
+  const Z=S.quiz, L=LV(); const n=Z.order.length, right=Z.order.filter(id=>Z.ans[id]&&Z.ans[id].ok).length;
+  const pile=L.questions.filter(q=>S.missed[q.id]||S.guessed[q.id]);
+  return { head:`<div class="task"><h1>${Z.mode==='review'?'Review round':'Final quiz'} done</h1><p class="lead">You got ${right} of ${n}. Your review pile has ${pile.length} question${pile.length===1?'':'s'}.</p></div>`,
+    body:`<div class="card"><div class="score"><span id="score" data-to="${right}">${right}</span> / ${n}</div>${pile.length?`<div class="misslist">${pile.map(q=>`<div class="miss"><span>${esc(q.q)} <span class="src">${S.missed[q.id]?'missed':'guessed'}</span></span><button class="linkbtn" data-go="${q.lv}">Level ${q.lv+1}</button></div>`).join('')}</div><button class="btn" id="redo" style="align-self:flex-start">Redo missed and guessed (${pile.length})</button>`:'<p>Clean run. Nothing in your review pile.</p>'}</div>
+    <div class="card"><h3 style="font-size:20px">Quiz-day checklist</h3><ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:16px">${L.checklist.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>`,
+    done:()=>true, last:true };
+}
+
+/* ---------- quick check ---------- */
+function kstate(){ return S.checks[S.lv]||(S.checks[S.lv]={i:0,ans:{},result:null}); }
+const kPassed=(K,qs)=>qs.every(q=>{ const a=K.ans[q.id]; return a&&a.ok&&a.conf==='sure'; });
+function renderCheck(){
+  const lv=LV(), qs=lv.check, K=kstate();
+  if(K.i>=qs.length) return renderCheckEnd();
+  const q=qs[K.i], a=K.ans[q.id]||{}, revealed=a.pick!==undefined&&!!a.conf;
+  const opts=q.o.map((t,i)=>{ let c=''; if(!revealed&&a.pick===i)c='sel'; if(revealed&&i===q.a)c='right'; if(revealed&&a.pick===i&&i!==q.a)c='wrong'; if(revealed&&i!==q.a&&a.pick!==i)c='dim'; const badge=revealed&&i===q.a?'✓':revealed&&a.pick===i?'✕':i+1; return `<button class="opt ${c}" data-kopt="${i}" ${revealed?'disabled':''}><span class="num">${badge}</span><span class="opt-t"><b style="font:700 17px/1.35 var(--f-body)">${esc(t)}</b></span></button>`; }).join('');
+  let below='';
+  if(a.pick!==undefined&&!a.conf) below=`<div class="card conf rise"><h3 style="font-size:17px;font-family:var(--f-body);font-weight:700">How sure are you?</h3><div class="conf-row"><button id="conf-sure">Sure<span class="key">S</span></button><button id="conf-guess">Guessing<span class="key">G</span></button></div><p style="font-size:14px;color:var(--muted)">Only right and sure answers count toward skipping the level.</p></div>`;
+  if(revealed){ const ok=a.ok, head=ok?(a.conf==='guess'?'Correct, but a guess':'Correct'):'Not quite';
+    below=`<div class="card rise" aria-live="polite">${verdictHTML({verdict:ok?'ok':'bad',head,why:esc(q.why)+(!ok?' This level teaches it.':a.conf==='guess'?' The level is worth a look.':'')},false)}</div>`; }
+  return { head:`<div class="task"><div class="kcheck-top"><span class="src">Level ${S.lv+1} · quick check · question ${K.i+1} of ${qs.length}${q.src?' · '+esc(SRC[q.src]||q.src):''}</span><button class="linkbtn" id="skip-check">New to this? Go to the lesson</button></div><h1 style="font-size:clamp(24px,2.8vw,32px)">${esc(q.q)}</h1>${K.i===0?`<p class="lead">See if you already know this level. Get every question right and sure, and you can skip ahead. Misses here never touch your streak.</p>`:''}</div>`,
+    body:`${q.ctx?`<div class="context dark">${q.ctx}</div>`:''}<div class="opts" style="grid-template-columns:minmax(0,1fr)">${opts}</div>${below}`,
+    done:()=>revealed, gateText:'Answer to continue', nextLabel:K.i===qs.length-1?'See how you did':'Next question' };
+}
+function renderCheckEnd(){
+  const lv=LV(), qs=lv.check, K=kstate(), next=LAB.levels[S.lv+1];
+  const sum=K.skippedCheck?'':`<ol class="kcheck-sum">${qs.map(q=>{ const a=K.ans[q.id]||{}, cls=!a.ok?'bad':a.conf==='sure'?'ok':'meh'; return `<li class="${cls}"><span class="ci" aria-hidden="true">${!a.ok?'✕':a.conf==='sure'?'✓':'~'}</span><span>${esc(q.q)} <span class="src">${!a.ok?'missed':a.conf==='sure'?'right, sure':'right, guessed'}</span></span></li>`; }).join('')}</ol>`;
+  if(K.result==='pass') return { head:`<div class="task"><span class="src" style="align-self:flex-start">Level ${S.lv+1} · quick check</span><h1>You already know this one</h1><p class="lead">You got every question right and were sure each time, so you can skip this level.</p></div>`,
+    body:`<div class="card rise">${sum}<div class="rulebox"><small>THE RULE TO KEEP</small>${esc(lv.rule)}</div><p style="color:var(--muted)">Skipping marks the level cleared and adds its rule to Rules so far. Its tile stays open if you want it later.</p><div><button class="ghost" id="check-learn">Do the level anyway</button></div></div>`,
+    done:()=>true, nextLabel: next?`Skip to Level ${S.lv+2}`:'Skip this level' };
+  const missed=qs.filter(q=>!(K.ans[q.id]||{}).ok).length;
+  const lead=K.skippedCheck?'You went straight to the lesson, so the level starts from the idea.':missed?`You missed ${missed} of ${qs.length}, so this level is worth your time.`:'You got them right but guessed at least once, so the level is worth a few minutes.';
+  return { head:`<div class="task"><span class="src" style="align-self:flex-start">Level ${S.lv+1} · quick check</span><h1>Worth learning first</h1><p class="lead">${lead}</p></div>`,
+    body:sum?`<div class="card rise">${sum}</div>`:'', done:()=>true, nextLabel: lv.learn?'Learn it':'Start the questions' };
+}
+function skipLevel(){ const i=S.lv, K=kstate(); K.skipped=true;
+  if(!S.cleared.includes(i)){S.cleared.push(i); S.justCleared=i;} if(!S.rules.includes(LV().rule)) S.rules.push(LV().rule);
+  if(i<LAB.levels.length-1){ later(()=>fx('burst',document.querySelector('.tile.just'))); go(i+1); }
+  else { S.view=LV().learn?'learn':'step'; S.st=0; render(); } }
+
+/* ---------- learn card ---------- */
+function lcount(){ const n=(LV().learn.steps||[]).length; return Math.min(n, S.lstep[S.lv]||1); }
+function learnHTML(L, all){
+  const n=(L.steps||[]).length, k=all?n:lcount();
+  const ex=[].concat(L.explain||[]).map(p=>`<p>${esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`).join('');
+  return `<p class="idea">${esc(L.idea)}</p>${ex?`<div class="explain">${ex}</div>`:''}<div class="worked">${isQuiz()?'':'<span class="worked-h">Worked example</span>'}${L.example}${n?`<ol class="lsteps">${L.steps.slice(0,k).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${!all&&k<n?`<button class="ghost" id="lstep" style="align-self:flex-start">Next step (${k+1} of ${n})</button>`:''}</div>`; }
+function renderLearn(){
+  const lv=LV(), L=lv.learn;
+  return { head:`<div class="task"><div class="learn-top"><span class="src">Level ${S.lv+1} · learn first</span><button class="linkbtn" id="skip-learn">Skip to ${isQuiz()?'the quiz':'questions'}</button></div><h1>${fmt(L.title||lv.title)}</h1></div>`,
+    body:`<div class="card learn rise">${learnHTML(L,false)}</div>`, done:()=>true, nextLabel:L.go||(isQuiz()?'Start the quiz':'Start the questions') };
+}
+
+/* ---------- cleared card ---------- */
+function renderCleared(){
+  const lv=LV(), next=LAB.levels[S.lv+1];
+  return { head:`<div class="task"><span class="stamp" style="align-self:flex-start">Level ${S.lv+1} cleared</span><h1>${esc(lv.title)}</h1></div>`,
+    body:`<div class="card cleared-card rise"><div class="rulebox"><small>THE RULE TO KEEP</small>${esc(lv.rule)}</div><p style="color:var(--muted)">It is saved in Rules so far, which doubles as your morning-of summary.</p></div>`,
+    done:()=>true, nextLabel: next?`Next: ${next.title}`:'Done' };
+}
+
+/* ---------- main render ---------- */
+let cur=null;
+function render(){
+  renderRail();
+  let v;
+  if(S.view==='check'&&hasCheck(S.lv)) v=renderCheck();
+  else if(S.view==='learn'&&LV().learn) v=renderLearn();
+  else if(isQuiz()) v=renderQuiz();
+  else if(S.view==='cleared') v=renderCleared();
+  else { const st=STEP(); v=R[st.type](st);
+    const how=st.how&&st.how.length?`<div class="howrow" role="note"><span class="how-l">${st.how.length===1?'Nudge:':'How to:'}</span>${st.how.length===1?`<span>${esc(st.how[0])}</span>`:st.how.map(h=>`<span class="hchip">${esc(h)}</span>`).join('<span class="harr" aria-hidden="true">→</span>')}</div>`:'';
+    v.head=`<div class="task"><h1>${fmt(st.title)} ${srcTag(st.src)}</h1>${st.lead?`<p class="lead">${esc(st.lead)}</p>`:''}${LV().learn?`<button class="linkbtn idea-again" data-drawer="learn">Show me the idea again</button>`:''}</div>${ctxOf(st)?`<div class="context">${ctxOf(st)}</div>`:''}${how}`; v.hint=st.hint; }
+  cur=v;
+  const ok=v.done();
+  let canBack;
+  if(S.view==='check') canBack=S.lv>0;
+  else if(S.view==='learn') canBack=S.lv>0||!!(hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result);
+  else if(isQuiz()) canBack=false;
+  else canBack=!(S.lv===0&&S.st===0&&S.view==='step'&&!LV().learn);
+  $('#work').innerHTML=`${statusRow()}${LAB.notice?`<div class="notice" role="note"><b>Not checked against your course materials.</b> ${esc(LAB.notice)}</div>`:''}${v.head||''}${v.body}
+    <div class="actions">
+      ${canBack?`<button class="ghost" id="back" aria-label="Back">←<span class="lbl-long"> Back</span></button>`:'<span></span>'}
+      ${!ok&&v.gateText?`<span class="gate">${esc(v.gateText)}</span>`:''}
+      <div class="actions-r">${v.hint?`<button class="ghost" id="hintbtn" aria-expanded="${S.hint}">${S.hint?'Hide hint':'Hint'}<span class="key">H</span></button>`:''}${v.last?'':`<button class="btn" id="next" ${ok?'':'disabled'}>${esc(v.nextLabel||'Next step')} →<span class="key">Enter</span></button>`}</div>
+    </div>`;
+  $('#work').classList.toggle('still',!S.animate);
+  renderDrawer();
+  const run=S.after.splice(0); if(run.length) requestAnimationFrame(()=>run.forEach(f=>{try{f()}catch(e){}}));
+  S.gain=false; S.animate=false; S.milestone=0; S.justCleared=-1;
+  persist();
+}
+function pulse(id){ if(!id)return; const el=document.querySelector(`[data-m="${id}"]`); if(!el)return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function go(i){ S.animate=true; S.lv=i; S.st=0; S.view=entryView(i); S.hint=false; S.resumed=false; if(LAB.levels[i].type==='quiz'&&(!S.quiz||S.quiz.i>=S.quiz.order.length)) qInit(); render(); scrollTop(); }
+function scrollTop(){ try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)} }
+function next(){
+  if(!cur||!cur.done())return;
+  S.hint=false; S.resumed=false; S.animate=true;
+  if(S.view==='check'&&hasCheck(S.lv)){ const K=kstate(), qs=LV().check;
+    if(K.i<qs.length){ K.i++; if(K.i>=qs.length) K.result=kPassed(K,qs)?'pass':'learn'; render(); scrollTop(); return; }
+    if(K.result==='pass'){ skipLevel(); scrollTop(); return; }
+    S.view=LV().learn?'learn':'step'; S.st=0; render(); scrollTop(); return; }
+  if(S.view==='learn'){ S.learned[S.lv]=true; S.view='step'; S.st=0; if(isQuiz()&&(!S.quiz||S.quiz.i>=S.quiz.order.length))qInit(); render(); scrollTop(); return; }
+  if(isQuiz()){ S.quiz.i++; if(S.quiz.i>=S.quiz.order.length){ if(!S.cleared.includes(S.lv)){S.cleared.push(S.lv);S.justCleared=S.lv;} const Z=S.quiz, right=Z.order.filter(id=>Z.ans[id]&&Z.ans[id].ok).length, n=Z.order.length;
+      later(()=>{ const el=document.getElementById('score'); if(el&&fxOK()){ const t0=performance.now(); (function f(t){ const k=Math.min(1,(t-t0)/700); el.textContent=Math.round(right*k); if(k<1)requestAnimationFrame(f); })(t0); } if(right===n)fx('cannons'); else if(right/n>=.8)fx('rain'); }); }
+    render(); scrollTop(); return; }
+  if(S.view==='cleared'){ if(S.lv<LAB.levels.length-1) go(S.lv+1); return; }
+  if(S.st<LV().steps.length-1){ S.st++; render(); scrollTop(); return; }
+  S.view='cleared'; const first=!S.cleared.includes(S.lv); if(first){S.cleared.push(S.lv);S.justCleared=S.lv;} if(!S.rules.includes(LV().rule))S.rules.push(LV().rule);
+  later(()=>fx(first?'rain':'burst', document.querySelector('.stamp'))); render(); scrollTop();
+}
+function back(){ S.hint=false; S.animate=true;
+  if(S.view==='cleared'){S.view='step';S.st=LV().steps.length-1;}
+  else if(S.view==='learn'&&hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result) S.view='check';
+  else if(S.view==='learn'||S.view==='check'){ if(S.lv>0){S.lv--; S.view='step'; S.st=(LV().steps||[0]).length-1;} }
+  else if(S.st>0)S.st--;
+  else if(LV().learn) S.view='learn';
+  else if(S.lv>0){S.lv--; S.view='step'; S.st=(LV().steps||[0]).length-1;}
+  render(); }
+
+/* ---------- drawer ---------- */
+function renderDrawer(){
+  const root=$('#drawer-root');
+  if(!S.drawer){root.innerHTML='';return;}
+  let body='';
+  if(S.drawer==='learn'&&LV().learn) body=`<h2 style="font-size:24px">${esc(LV().learn.title||LV().title)}</h2><div class="learn">${learnHTML(LV().learn,true)}</div>`;
+  else if(S.drawer==='rules') body=`<h2 style="font-size:24px">Rules so far</h2>${S.rules.length?`<ol>${S.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:'<p style="color:var(--muted)">Each level you clear adds its rule here.</p>'}`;
+  else { const qs=LAB.levels.find(l=>l.type==='quiz').questions.filter(q=>S.missed[q.id]||S.guessed[q.id]); body=`<h2 style="font-size:24px">Review pile</h2>${qs.length?`<div class="misslist">${qs.map(q=>`<div class="miss"><span>${esc(q.q)} <span class="src">${S.missed[q.id]?'missed':'guessed'}</span></span><button class="linkbtn" data-go="${q.lv}">Level ${q.lv+1}</button></div>`).join('')}</div>`:'<p style="color:var(--muted)">Quiz questions you miss or guess land here.</p>'}`; }
+  root.innerHTML=`<div class="drawer-bg" data-close="1"></div><div class="drawer" role="dialog" aria-modal="true" aria-label="${S.drawer==='rules'?'Rules so far':S.drawer==='learn'?'The idea again':'Review pile'}"><div class="drawer-h"><span class="eyebrow" style="color:var(--muted)">${esc(LAB.course)} · ${esc(LAB.quiz)}</span><button class="ghost" data-close="1" id="drawer-close">Close</button></div>${body}</div>`;
+  const c=$('#drawer-close'); if(c)c.focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-close]'); if(!t)return;
+  if(t.dataset.close){S.drawer=null;renderDrawer();return;}
+  if(t.dataset.drawer){S.drawer=t.dataset.drawer;renderDrawer();return;}
+  if(t.dataset.go!==undefined){S.drawer=null;go(+t.dataset.go);return;}
+  if(t.id==='next')return next();
+  if(t.id==='skip-learn'){ return next(); }
+  if(t.id==='lstep'){ const L=LV().learn, n=L.steps.length, k=lcount(); if(k<n){ S.lstep[S.lv]=k+1; const ol=document.querySelector('#work .lsteps'); const li=document.createElement('li'); li.className='rise'; li.textContent=L.steps[k]; ol.appendChild(li); if(k+1>=n) t.remove(); else t.textContent=`Next step (${k+2} of ${n})`; } return; }
+  if(t.id==='back')return back();
+  if(t.id==='hintbtn'){S.hint=!S.hint;render();return;}
+  if(t.id==='kiv-toggle'){S.kiv=!S.kiv;renderRail();persist();const k=$('#kiv-toggle');if(k)k.focus();return;}
+  if(t.id==='fx-toggle'){S.fx=(S.fx===false);renderRail();persist();if(S.fx)fx('burst',t);return;}
+  if(t.id==='startover'){ if(!S.resetArm){S.resetArm=true;render();return;} try{localStorage.removeItem(KEY)}catch(e){} Object.assign(S,{lv:0,st:0,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,checks:{},picks:{},resumed:false,resetArm:false}); S.view=entryView(0); render(); return; }
+  if(S.view==='check'&&hasCheck(S.lv)){ const K=kstate();
+    if(t.id==='skip-check'){ K.skippedCheck=true; K.result='learn'; K.i=LV().check.length; S.view=LV().learn?'learn':'step'; S.st=0; S.animate=true; render(); scrollTop(); return; }
+    if(t.id==='check-learn'){ S.view=LV().learn?'learn':'step'; S.st=0; S.animate=true; render(); scrollTop(); return; }
+    const q=LV().check[K.i]; if(!q) return; const a=K.ans[q.id]=K.ans[q.id]||{};
+    if(t.dataset.kopt!==undefined&&!a.conf){ a.pick=+t.dataset.kopt; S.animate=true; render(); const s=$('#conf-sure'); if(s)s.focus(); return; }
+    if((t.id==='conf-sure'||t.id==='conf-guess')&&a.pick!==undefined&&!a.conf){ a.conf=t.id==='conf-sure'?'sure':'guess'; a.ok=a.pick===q.a;
+      if(a.ok) later(()=>fx('burst',document.querySelector('.card .badge'))); S.animate=true; render(); return; }
+    return; }
+  const st=STEP();
+  if(st&&!isQuiz()&&S.view==='step'&&H[st.type]&&H[st.type](t,st)) return;
+  if(t.dataset.opt!==undefined&&st){ const i=+t.dataset.opt; S.picks[st.id]=i; S.animate=true; if(st.options[i].verdict==='ok') later(()=>setTimeout(()=>fx('burst',document.querySelector('#result .badge')), st.options[i].result?600:120)); render(); pulse(st.options[i].pulse); return; }
+  if(t.dataset.ans!==undefined&&st){ const row=t.closest('[data-sort-item]'); const i=+row.dataset.sortItem; const was=st.items.every((it,k)=>(S.sortDone[st.id]||{})[k]===it[1]); (S.sortDone[st.id]=S.sortDone[st.id]||{})[i]=+t.dataset.ans; const now=st.items.every((it,k)=>S.sortDone[st.id][k]===it[1]); if(now&&!was) later(()=>fx('burst',document.querySelector(`[data-sort-item="${i}"]`))); render(); return; }
+  if(t.dataset.chip!==undefined&&st){ const b=bstate(st); const i=+t.dataset.chip; b.modes[i]=(b.modes[i]+1)%5; render(); const el=document.querySelector(`[data-chip="${i}"]`); if(el)el.focus(); return; }
+  if(t.id==='check'&&st){ const b=bstate(st); b.checked=true; S.animate=true; const all=bresults(st,b).every(r=>r.ok); if(all&&!b.scored&&!b.revealed){b.scored=true;bumpStreak();later(()=>fx('burst',document.getElementById('model')));} render(); return; }
+  if(t.id==='reveal'&&st){ bstate(st).revealed=true; S.animate=true; render(); return; }
+  if(t.id==='askc'&&st){ const b=bstate(st); const txt=`I'm studying for ${LAB.course} ${LAB.quiz}. Task: ${st.title.replace(/\*\*/g,'')}. ${st.lead} My answer: ${st.rel}(${st.cols.map((c,i)=>b.modes[i]===4?null:c.name+(b.modes[i]?' ['+TAGS[b.modes[i]]+']':'')).filter(Boolean).join(', ')}). Explain what is wrong and why, in plain language.`; const msg=$('#askc-msg'); const done=()=>{if(msg)msg.textContent='Copied. Paste it into the chat.'}; const fail=()=>{if(msg)msg.textContent=txt;}; try{navigator.clipboard.writeText(txt).then(done,fail)}catch(err){fail()} return; }
+  if(isQuiz()){
+    if(t.id==='redo'){ const L=LV(); const ids=L.questions.filter(q=>S.missed[q.id]||S.guessed[q.id]).map(q=>q.id); qInit(ids); S.animate=true; render(); scrollTop(); return; }
+    const q=curQ(); if(!q)return; const Z=S.quiz; const a=Z.ans[q.id]=Z.ans[q.id]||{};
+    if(t.dataset.qopt!==undefined&&!a.conf){ a.pick=+t.dataset.qopt; S.animate=true; render(); const s=$('#conf-sure'); if(s)s.focus(); return; }
+    if((t.id==='conf-sure'||t.id==='conf-guess')&&a.pick!==undefined&&!a.conf){ a.conf=t.id==='conf-sure'?'sure':'guess'; a.ok=a.pick===q.a;
+      if(a.ok){bumpStreak(); later(()=>fx('burst',document.querySelector('.card .badge'))); delete S.missed[q.id]; if(a.conf==='guess')S.guessed[q.id]=true; else delete S.guessed[q.id];}
+      else {S.streak=0; S.missed[q.id]=true;}
+      S.animate=true; render(); return; }
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'&&S.drawer){S.drawer=null;renderDrawer();return;}
+  if(S.drawer)return;
+  const k=e.key.toLowerCase();
+  if(/^[1-9]$/.test(k)){ const b=document.querySelector(`[data-opt="${+k-1}"],[data-qopt="${+k-1}"],[data-kopt="${+k-1}"]`); if(b&&!b.disabled){e.preventDefault();b.click();} return; }
+  if(k==='enter'&&!(e.target.closest&&e.target.closest('button'))){ const c=$('#check'); const nx=$('#next'); if(nx&&!nx.disabled){e.preventDefault();nx.click();} else if(c){e.preventDefault();c.click();} return; }
+  if(k==='h'){ const h=$('#hintbtn'); if(h){e.preventDefault();h.click();} return; }
+  if(k==='s'){ const b=$('#conf-sure'); if(b){e.preventDefault();b.click();} return; }
+  if(k==='g'){ const b=$('#conf-guess'); if(b){e.preventDefault();b.click();} return; }
+});
+
+window.LAB=LAB; window.__lab={engine:ENGINE,S,go,render,next,fx,fxOK,entryView,skip(){cur={done:()=>true};next();}}; /* skip: used by the quality gate only */
+if(isQuiz()&&!S.quiz) qInit();
+render();
+})();
+</script>

@@ -1,0 +1,10 @@
+# checker output
+gate/
+out*/
+_wrapped.html
+# Python
+__pycache__/
+*.pyc
+# build: attach study-lab.zip to a GitHub Release instead of committing it
+*.zip
+.DS_Store

@@ -1,0 +1,50 @@
+name: Release ZIP
+
+# Publishing a Release on GitHub (Releases > Draft a new release) runs the
+# full quality gate on the example lab, builds study-lab.zip and attaches it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: study-lab
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the checker's browser
+        run: |
+          pip install -r study-lab/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Run the full quality gate on the example lab
+        run: |
+          python3 study-lab/scripts/build.py --extract study-lab/assets/template.html "$RUNNER_TEMP/content.js"
+          python3 study-lab/scripts/build.py "$RUNNER_TEMP/content.js" "$RUNNER_TEMP/lab.html" --title "Example Lab"
+          python3 study-lab/scripts/gate.py "$RUNNER_TEMP/lab.html" "$RUNNER_TEMP/gate"
+
+      - name: Build study-lab.zip
+        run: zip -r study-lab.zip study-lab -x "study-lab/.git/*" "study-lab/.github/*" "*/__pycache__/*" "study-lab/gate/*"
+
+      - name: Attach the ZIP to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" study-lab.zip --clobber --repo "${{ github.repository }}"
+
+      - name: Keep the ZIP as a run artifact (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-lab
+          path: study-lab.zip
