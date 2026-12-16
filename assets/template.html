@@ -422,6 +422,73 @@ td.broken{background:repeating-linear-gradient(135deg,var(--hatch1) 0 7px,var(--
 .kcheck-sum li{display:flex;gap:10px;align-items:flex-start}
 .kcheck-sum .ci{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--badge-ink)}
 .kcheck-sum .ok .ci{background:var(--ok)} .kcheck-sum .bad .ci{background:var(--bad)} .kcheck-sum .meh .ci{background:var(--meh)}
+/* ---------- 2.0: the Read half, whole-then-part code, step-throughs, write-on-paper, plan, cheat sheet ---------- */
+.read{display:flex;flex-direction:column;gap:20px}
+.read-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.points{display:inline-block;font:700 12px var(--f-mono);letter-spacing:.04em;background:var(--num-bg);color:var(--ink);border-radius:999px;padding:2px 10px;vertical-align:middle}
+.rsec{display:flex;flex-direction:column;gap:10px}
+.rsec > h2{font-size:22px;line-height:1.2;display:flex;gap:10px;align-items:baseline}
+.rsec > h2 .rn{font:700 14px var(--f-mono);color:var(--accent);flex-shrink:0}
+.rbody{display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.6;max-width:72ch}
+.rbody p{margin:0}
+.rbody ul,.rbody ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.short{border:2px solid var(--accent);border-radius:16px;padding:14px 18px;background:var(--tint2);display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.55}
+.short > small{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+details.full{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--surface)}
+details.full > summary{cursor:pointer;font-weight:700;font-size:16px;min-height:28px}
+details.full[open] > summary{margin-bottom:14px}
+.rtw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rb{border-radius:14px;padding:12px 16px;background:var(--surface);border:1.5px solid var(--line);font-size:16px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+.rb > small{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.rb.rule > small{color:var(--accent)}
+.rb.trap{background:var(--bad-bg);border-color:transparent}.rb.trap > small{color:var(--bad-ink)}
+.rb.why{background:var(--ok-bg);border-color:transparent}.rb.why > small{color:var(--ok-ink)}
+.sheet{background:var(--panel);color:var(--panel-ink);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.sheet > small{font:600 12px var(--f-mono);letter-spacing:.1em;color:var(--amber)}
+.sheet ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font:15px/1.5 var(--f-mono)}
+.sheet li{display:flex;gap:8px;align-items:baseline}
+.sheet li::before{content:"·";color:var(--panel-muted);flex-shrink:0;width:22px;text-align:center}
+.sheet li.must::before{content:"!!";color:var(--amber-ink);background:var(--amber);border-radius:5px;font-weight:700;font-size:12px}
+.sheet .lvh{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--panel-muted);margin-top:6px}
+mark.part{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px 0 var(--accent)}
+.whole-cap{font-size:14px;color:var(--muted)}
+.context.dark .whole-cap{color:var(--panel-muted)}
+.work.asking .status,.work.asking .actions,.work.asking .notice,.work.asking .read-btn,.work.asking .idea-again,.work.asking .linkbtn,.work.asking .key{display:none !important}
+.model .codeish{color:var(--ink)}
+/* reader: the Read half beside the questions on wide screens, a sheet over them elsewhere */
+.reader{display:none}
+.read-btn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
+@media (min-width: 1400px){
+  .app.docked{grid-template-columns:340px 26px minmax(0,1fr) minmax(440px,36vw)}
+  .app.docked .reader{display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-left:1.5px solid var(--line);padding:24px 26px}
+}
+.reader-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawer.wide{width:min(720px,100%)}
+/* step-through (trace) */
+.tr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-bar{display:grid;grid-template-columns:repeat(var(--tn,6),minmax(0,1fr));gap:3px;min-width:160px;flex:1 1 200px;max-width:420px}
+.tr-bar i{height:6px;border-radius:3px;background:var(--line)}
+.tr-bar i.done{background:var(--ok)}.tr-bar i.now{background:var(--accent)}
+.tr-show{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tr-say{font-size:17px;line-height:1.55;border-left:3px solid var(--accent);padding:2px 0 2px 12px;max-width:68ch}
+.tr-ask{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--accent);border-radius:16px;padding:14px 16px;background:var(--tint2)}
+.tr-ask > h3{font:700 17px/1.35 var(--f-body)}
+.tr-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* write on paper */
+.wr-area{width:100%;min-height:150px;font:15px/1.55 var(--f-mono);padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.wr-area:focus{outline:3px solid var(--accent);outline-offset:1px}
+.wr-rows{display:flex;flex-direction:column;gap:8px}
+.wr-row{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:16px;line-height:1.45}
+.wr-row:hover{border-color:var(--accent)}
+.wr-row .ci{flex-shrink:0;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--badge-ink)}
+.wr-row.on{border-color:var(--ok);background:var(--ok-bg)}
+.wr-row.on .ci{background:var(--ok);border-color:var(--ok)}
+.wr-score{font:800 28px/1 var(--f-display)}
+.plan-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:pl}
+.plan-list li{counter-increment:pl;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:baseline;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);font-size:16px;line-height:1.45}
+.plan-list li::before{content:counter(pl);width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 13px/26px var(--f-mono);text-align:center}
+.plan-list .min{font:600 13px var(--f-mono);color:var(--muted);white-space:nowrap}
+@media (max-width: 900px){ .plan-list li{grid-template-columns:auto minmax(0,1fr)} .plan-list .min{grid-column:2} .rsec > h2{font-size:20px} .tr-show .rels{font-size:14px;line-height:1.55;gap:4px} }
 /* ---------- lab-specific styles: a new lab may add rules here (keep the tokens) ---------- */
 
 </style>
@@ -430,6 +497,7 @@ td.broken{background:repeating-linear-gradient(135deg,var(--hatch1) 0 7px,var(--
   <aside class="rail" id="rail" aria-label="Keep in view"></aside>
   <div class="binder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <main class="work" id="work"></main>
+  <aside class="reader" id="reader" aria-label="Read"></aside>
 </div>
 <div id="drawer-root"></div>
 
@@ -466,6 +534,17 @@ const who = rows => `<div class="legend">${rows.map(([a,b])=>`<span class="mono 
 const pin = h => `<div class="pin">${h}</div>`;
 /* codeblock(text): code shown as written (indentation kept, text escaped). */
 const codeblock = t => `<div class="codeish" style="white-space:pre-wrap">${esc(t)}</div>`;
+/* whole(text, marks, cap?): the whole piece of code or query, with the part a question asks about marked.
+   marks: strings to highlight (the first match of each), or {lines:[3,4]} to mark whole lines (counting from 1).
+   Show the whole thing every time; never the part alone. */
+function whole(t, marks, cap){
+  const lines=String(t).split('\n'); let h;
+  if(marks&&!Array.isArray(marks)&&marks.lines){ const set=new Set(marks.lines); h=lines.map((l,i)=>set.has(i+1)?`<mark class="part">${esc(l)}</mark>`:esc(l)).join('\n'); }
+  else { h=esc(t); [].concat(marks||[]).forEach(m=>{ const e=esc(m), i=h.indexOf(e); if(i>=0) h=h.slice(0,i)+`<mark class="part">${e}</mark>`+h.slice(i+e.length); }); }
+  return `<div class="codeish" style="white-space:pre-wrap">${h}</div>${cap===false?'':`<p class="whole-cap">${esc(cap||'The part this question is about is highlighted.')}</p>`}`;
+}
+/* rtw({rule, trap, why}): the Rule, Trap and Why boxes that end a reading section. Plain text; any of the three may be left out. */
+const rtw = o => `<div class="rtw">${o.rule?`<div class="rb rule"><small>Rule</small><span>${esc(o.rule)}</span></div>`:''}${o.trap?`<div class="rb trap"><small>Trap</small><span>${esc(o.trap)}</span></div>`:''}${o.why?`<div class="rb why"><small>Why</small><span>${esc(o.why)}</span></div>`:''}</div>`;
 
 /* Answer order. Every answer the student picks from is shuffled once at load, in a fixed order seeded by the lab and the
    step or question id, so no position carries a pattern and the order stays the same on every reload (and in the gate):
@@ -487,6 +566,7 @@ function orderAnswers(lab){
       if(st.type==='ces') ['claims','evidence','sowhat'].forEach(k=>{ if(st[k]) [st[k]]=mix(st[k],rnd); });
       if(st.type==='sort'&&st.items) [st.items]=mix(st.items,rnd);
       if(st.type==='builder'&&st.cols) [st.cols]=mix(st.cols,rnd);
+      if(st.type==='trace') (st.frames||[]).forEach((f,fi)=>{ if(f.ask&&!f.ask.keepOrder){ const [o,p]=mix(f.ask.o,seededRandom(base+st.id+'|'+fi)); f.ask.o=o; f.ask.a=p.indexOf(f.ask.a); } });
       if(st.type==='clause'&&st.slots){
         st.slots.forEach(c=>{ const authored=c.start||0, [o,p]=mix(c.opts,rnd); c.opts=o; c.__from=p; c.want=p.indexOf(c.want);
           if(c.badBy){ const b={}; Object.keys(c.badBy).forEach(k=>{ b[p.indexOf(+k)]=c.badBy[k]; }); c.badBy=b; }
@@ -502,7 +582,9 @@ function orderAnswers(lab){
 const clauseModes=(st,modes)=>modes.map((m,i)=>{ const f=st.slots[i].__from; return f?f[m]:m; });
 
 /* ===================== BEGIN CONTENT (replace this block for a new lab) =====================
-   CONTENT: example lab on data modeling (conceptual + relational models), for an invented course.
+   CONTENT: example lab on data modeling (conceptual + relational models), for an invented course. It shows every 2.0 piece:
+   a plan, a reading per level (sections, Rule / Trap / Why, cheat sheet lines, a short version where the topic is worth little),
+   a guided step-through (the garden level) and a write-on-paper step with a self-grading rubric (the practice level).
    Every case and source tag here is made up; the tags show the honest-labeling pattern a real lab uses.
    ===================================================================== */
 
@@ -569,24 +651,36 @@ const GD = ent('Garden',['*name','address','acres','num_sheds']);
 const PL = ent('Plot',['*plot_number']);
 const VOL = ent('Volunteer',['*number','name','phone','email']);
 
+/* the garden relations, for the step-through: gRels([[html, 'new' | 'gone' | undefined], ...]) lists them, marking what changed */
+const gRels = rows => `<div class="rels">${rows.map(([h,c])=>`<div${c?` class="${c}"`:''}>${h}</div>`).join('')}</div>`;
+const GR = { garden:rel('Garden',['*name','address','acres','num_sheds']), plot0:rel('Plot',['*plot_number']), ground0:rel('Ground',['*plot_number']), raised0:rel('Raised',['*plot_number','monthly_fee']),
+  vol:rel('Volunteer',['*number','name','phone','email']), contains:rel('Contains',['*name','*plot_number']), tended:rel('TendedBy',['*plot_number','*number']),
+  resv0:rel('Reservation',['*volunteer.number','*plot_number','*date_reserved','guest_name']), plot1:rel('Plot',['*plot_number','~garden.name']),
+  plot2:rel('Plot',['*plot_number','~garden.name','~volunteer.number']), resv:rel('Reservations',['*~volunteer.number','*~plot_number','*date_reserved','guest_name']),
+  ground:rel('Ground',['*~plot_number']), raised:rel('Raised',['*~plot_number','monthly_fee']) };
+
 const LAB = {
   course:'DB 101', quiz:'Quiz 3', name:'Model Lab', mark:'3',
+  plan:{ title:'Your plan for Quiz 3', note:'New material first, then practice in the quiz format. Every level starts with a quick check, so a level you already know takes a minute.',
+    items:[{t:'Levels 1 to 3: what a conceptual model is and how to read one',min:14},{t:'Level 4: where the foreign key goes, with the playground',min:8},{t:'Levels 5 to 7: facts on lines, inheritance, the full garden conversion, and this-or-that links',min:17},{t:'Level 8: write relations on paper and grade yourself',min:12},{t:'The final quiz, then redo your review pile',min:12}] },
+  habits:['Copying the key from the many end, so one cell needs a list of values.','Leaving a line\'s own facts out of its many-to-many table.','Splitting a composite foreign key into two separate ones.'],
   levels:[
   { id:'why', short:'Why', title:'Why a conceptual model exists', minutes:4,
     check:[
       {id:'why-c1',q:'A developer writes "plot_number INT" inside the Plot box of the conceptual model. What is wrong with that?',o:['Nothing; plot_number is the key that tells plots apart','INT is a data type, which waits for the physical model','plot_number should be marked as a foreign key instead','Plot should have no attributes until the relational model'],a:1,why:'Data types are database details the garden coordinator can\'t check, so they first appear in the physical model. The attribute plot_number itself belongs in the box.',src:'lec1'},
       {id:'why-c2',q:'In a conceptual model, how is the connection between Plot and Volunteer drawn?',o:['As a labeled line between the two boxes','As a TendedBy table holding both keys','As a volunteer_number column inside Plot'],a:0,why:'In a conceptual model a connection is just a labeled line. Turning it into a table or a foreign key column happens later, when the model is converted to tables.',src:'lec1'}],
-    learn:{ title:'A diagram the **customer** can check', go:'Sort 7 items',
+    points:'About 4 of 50 points',
+    read:{ title:'A diagram the **customer** can check', go:'Sort 7 items',
       idea:'A conceptual model is a picture the customer can check, so it uses only business words: no foreign keys, no data types.',
-      explain:["Before anyone builds a database, the developer and the customer need to agree on what the business actually tracks. A conceptual model is the drawing they agree on: boxes for the things the business cares about, and lines for how those things connect. Because the customer has to be able to read it and say \"yes, that's how we work,\" it only uses words from the business. Database details like foreign keys and data types come later, in the relational and physical models."],
-      example:`<div class="pair">${darkbox(dia(GD,'1','Contains','1..n',PL),'Coordinator can check this.')}<div><div class="codeish">Plot(plot_number INT NOT NULL,<br>&nbsp;&nbsp;garden_name VARCHAR(40) REFERENCES Garden)</div><p class="cap">Coordinator can't check this.</p></div></div>`,
-      steps:['Left: boxes and lines in business words. That is a conceptual model.','Right: data types and a foreign key. Those wait for the later models.'] },
+      short:`<p>A conceptual model is a box-and-line drawing the customer checks before anything is built, so it only uses words from their business. Foreign keys, data types and join tables are database details, and they wait for the relational and physical models.</p>`,
+      sections:[
+        {h:'What a conceptual model is for', html:`<p>A <b>conceptual model (CM)</b> is a box-and-line diagram of the things a business tracks and how they connect. Its job is to let the developer and the customer (say, the coordinator of a community garden who has never seen a database) agree on what the business looks like <i>before</i> anything gets built.</p><p>Think of a floor plan: moving a wall on paper costs nothing, and moving it after the concrete is poured costs a lot. A misunderstood requirement in software works the same way, which is why the CM comes first.</p>`},
+        {h:'What goes in, and what waits for later', html:`<p>Because the customer has to read it and say "yes, that's how we work," a CM only uses words the customer would recognize: entities (boxes), their attributes, the key that tells them apart, and the numbers on the lines. Foreign keys, data types like INT, and extra tables for lines are database plumbing, so they show up later, in the relational and physical models.</p><div class="pair">${darkbox(dia(GD,'1','Contains','1..n',PL),'The coordinator can check this.')}<div><div class="codeish">Plot(plot_number INT NOT NULL,<br>&nbsp;&nbsp;garden_name VARCHAR(40) REFERENCES Garden)</div><p class="cap">The coordinator can't check this.</p></div></div><p>The stages, in order: user stories, then the conceptual model, then the relational model (tables and keys), then the physical model (data types), then the CREATE TABLE statements in SQL. This quiz covers the second and third.</p>`}],
+      boxes:{ rule:'A conceptual model uses only words the customer would recognize: entities, attributes, keys and multiplicities.', trap:'Writing a foreign key column or a data type like INT inside a box. Both are database details that wait for the later models.', why:'The customer has to be able to read the drawing and confirm it, and they have never heard of INT or a foreign key.' },
+      sheet:['!! CM = business words only: entities, attributes, keys, multiplicities.','Not in a CM: foreign keys, data types, tables for lines.','Stages: user stories, CM, relational model, physical model, SQL.'] },
     rule:'A conceptual model uses only words the customer would recognize. Entities, attributes, keys and multiplicities are in. Foreign keys, data types and join tables are not.',
     panel: pane('Where this fits', `<div class="mono" style="font-size:13px;line-height:1.9">1 User stories<br>2 <span class="amb">Conceptual model</span> · this quiz<br>3 <span class="amb">Relational model</span> · this quiz<br>4 Physical model (data types)<br>5 CREATE TABLE in SQL</div>`, 'Each stage rewrites the one before it in a form closer to real tables.'),
     steps:[
-    { type:'info', id:'why-1', src:'lec1', title:'A diagram the **customer** can check',
-      lead:'Read this, then sort some pieces on the next step.',
-      html:`<div class="prose"><p>A <b>conceptual model (CM)</b> is a box-and-line diagram of the things a business tracks and how they connect. Its job is to let the developer and the customer (say, the coordinator of a community garden who has never seen a database) agree on what the business looks like <i>before</i> anything gets built.</p><p>Think of a floor plan: moving a wall on paper costs nothing, and moving it after the concrete is poured costs a lot. A misunderstood requirement in software works the same way.</p><p><b>So the rule is:</b> a CM only uses words the customer would recognize. No foreign keys, no data types, no extra join tables. Those are database plumbing, and they show up later in the relational and physical models.</p></div>` },
     { type:'sort', id:'why-sort', src:'lec1', title:'Allowed in a **conceptual model**?',
       how:['Read the item','Would the coordinator recognize it?','Business word: allowed. Database word: not'],
       lead:'Picture showing each item to the garden coordinator. Would they recognize it as part of their work?',
@@ -605,11 +699,15 @@ const LAB = {
     check:[
       {id:'pieces-c1',ctx:'<p>"Each member has a member ID, a name and an email address. Members write reviews of titles."</p>',q:'In this description, what does "email address" become?',o:['An entity with a box of its own','An attribute inside the Member box','An association between Member and Review','A constraint written down separately'],a:1,why:'An email address is a fact about one member and has no facts of its own, so it goes inside the Member box as an attribute.',src:'ws'},
       {id:'pieces-c2',q:'Brightside Tutoring says "each tutor teaches at least one subject." Is that a multiplicity or a constraint?',o:['A multiplicity, written as 1..* on the line','A constraint, written apart from the diagram'],a:0,why:'It says how many subjects one tutor teaches, which is "how many X per one Y," so it sits on the line as 1..* next to Subject.',src:'lec1'}],
-    learn:{ title:'Reading a paragraph into **boxes and lines**', go:'Tag the garden',
+    points:'About 8 of 50 points',
+    read:{ title:'Reading a paragraph into **boxes and lines**', go:'Tag the garden',
       idea:'Nouns become boxes, their facts go inside, verbs become lines, and "how many" numbers go on the line ends.',
-      explain:["To draw a conceptual model, you read the customer's description and translate it piece by piece. A noun that has facts of its own (a garden has an address and a size) becomes an entity, drawn as a box. The facts about it become attributes inside the box, and the fact that tells two of them apart is the primary key. A verb that connects two nouns becomes an association, drawn as a line, and any \"how many\" rule goes on the ends of that line."],
-      example:`<p style="font-size:16px"><i>"Each library has a name and an address, and holds one or more books. Each book is held by exactly one library."</i></p>${darkbox(dia(ent('Library',['*name','address']),'1','holds','1..*',ent('Book',['*isbn'])))}`,
-      steps:['Nouns with facts: Library and Book. Two boxes.','Facts name and address go inside Library; name is the key.','"Exactly one library" puts 1 next to Library. "One or more books" puts 1..* next to Book.'] },
+      sections:[
+        {h:'Nouns with facts become boxes', html:`<p>To draw a conceptual model, you read the customer's description and translate it piece by piece. A noun that has facts of its own (a garden has an address and a size) becomes an <b>entity</b>, drawn as a box. The facts about it become <b>attributes</b>, written inside the box. The fact that tells two of them apart is the <b>primary key</b>, underlined.</p><p>A noun with no facts of its own is usually just an attribute. An artist who is only a name is a line of text inside Song. Once the artist has a home country and a debut year, it is something the business tracks, so it gets a box of its own.</p>`},
+        {h:'Verbs become lines, and "how many" goes on the ends', html:`<p>A verb that connects two nouns becomes an <b>association</b>, drawn as a labeled line between the boxes. A "how many X for one Y" rule becomes a <b>multiplicity</b>, written on the end of the line next to X.</p><p><i>"Each library has a name and an address, and holds one or more books. Each book is held by exactly one library."</i></p>${darkbox(dia(ent('Library',['*name','address']),'1','holds','1..*',ent('Book',['*isbn'])))}<p>Library and Book both have facts, so each is a box, and name is Library's key. "Exactly one library" puts 1 next to Library, and "one or more books" puts 1..* next to Book.</p>`},
+        {h:'Multiplicity or constraint?', html:`<p>A multiplicity always answers "how many of X for one Y," so it sits on one line between two boxes. Any other limit is a <b>constraint</b>, written down apart from the diagram. Two kinds come up often: a total for the whole business ("Brightside has 40 tutors"), which is not "per one" of anything, and a rule that ties three things together ("one subject per student per term"), which no single line can carry because a line only joins two boxes.</p>`}],
+      boxes:{ rule:'Nouns with their own facts become entities, describing facts become attributes, verbs become associations, and "how many X for one Y" becomes a multiplicity. Any other limit is a constraint.', trap:'Calling a company-wide total like "40 tutors" a multiplicity. It is not "per one" of anything, so no line can carry it.', why:'Each piece of the drawing answers one kind of question, so the shape of the sentence tells you which piece it becomes.' },
+      sheet:['Noun with facts: entity. Its facts: attributes. The one that tells them apart: PK, underlined.','Verb linking two nouns: association (a labeled line).','!! "How many X for one Y": multiplicity, next to X. Anything else: constraint.'] },
     rule:'Nouns with their own facts become entities, describing facts become attributes, verbs become associations, and "how many X per one Y" numbers become multiplicities. Any other limit is a constraint.',
     panel: pane('The garden model', dia(GD,'1','Contains','1..n',PL), `Entity = a box. Attribute = a line inside it. Primary key = <span class="pk">underlined</span>. Association = the labeled line. The numbers on the ends are multiplicities.`),
     steps:[
@@ -638,11 +736,15 @@ const LAB = {
     check:[
       {id:'num-c1',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'In this diagram, how many reviews can one member write?',o:['Exactly one','At least one','Any number, including none'],a:2,why:'Read the number next to Review: 0..*. The 0 allows none and the * allows many.',src:'ws'},
       {id:'num-c2',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'In this diagram, how many members wrote one review?',o:['Exactly one','None or one','Any number'],a:0,why:'Read the number next to Member: 1, so every review has exactly one writer.',src:'ws'}],
-    learn:{ title:'Reading the **numbers on a line**', go:'Read 3 diagrams',
+    points:'About 8 of 50 points',
+    read:{ title:'Reading the **numbers on a line**', go:'Read 3 diagrams',
       idea:'Each end reads min..max, and the number next to X tells you how many X.',
-      explain:["Each end of a line carries a multiplicity written as min..max, the fewest and the most allowed. The trick is knowing which end to read: the number printed next to an entity tells you how many of that entity connect to one of the other. So to ask \"how many players per team,\" you look at the number next to Player. When you later turn the model into tables, only the max matters: is it 1, or is it many?"],
-      example:`${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}`,
-      steps:['Players per team? Read next to Player: 1..*, at least one.','Teams per player? Read next to Team: 1, exactly one.','Max 1 on one end, many on the other: one-to-many.'] },
+      sections:[
+        {h:'Each end reads min..max', html:`<p>Each end of a line carries a multiplicity written as <span class="mono">min..max</span>: the fewest and the most allowed. A <span class="mono">*</span> or an <span class="mono">n</span> means many. A lone <span class="mono">1</span> means exactly one, and a lone <span class="mono">*</span> means any number, including none. So <span class="mono">0..1</span> reads "none or one," and <span class="mono">1..*</span> reads "at least one."</p>`},
+        {h:'Read the number next to the thing you are counting', html:`<p>The trick is knowing which end to read. The number printed next to an entity tells you how many of <i>that</i> entity connect to one of the other. To answer "how many players per team," you look at the number next to Player.</p>${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}<p>Players per team: the number next to Player is 1..*, so a team has at least one player. Teams per player: the number next to Team is 1, so each player is on exactly one team.</p>`},
+        {h:'For converting, only the max matters', html:`<p>When the model becomes tables, the minimums stop mattering; what matters is whether each max is 1 or many. Max 1 on one end and many on the other is <b>one-to-many</b>. Max 1 on both ends is <b>one-to-one</b>. Many on both ends is <b>many-to-many</b>. Any max above 1 counts as many, so a max of 3 is many.</p>`}],
+      boxes:{ rule:'Multiplicity is min..max, and the number next to X counts the X\'s. For converting, only the max matters: 1, or many.', trap:'Reading the number on the wrong end. The number next to Volunteer counts volunteers, not plots.', why:'Each number is printed beside the thing it counts, so the end you read decides the answer.' },
+      sheet:['min..max. * or n = many. A lone 1 = exactly one.','!! The number next to X counts the X\'s.','Converting: only the max matters. Any max above 1 is many.'] },
     rule:'Multiplicity is min..max, and the number next to X counts the X\'s. For converting, only the max matters: 1, or many.',
     context: ctxbox('Tended By', dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number'])), 'Each plot has at most one volunteer, and each volunteer tends at most one plot.'), panel: BASICS,
     steps:[
@@ -676,11 +778,15 @@ const LAB = {
     check:[
       {id:'play-c1',ctx:dia(ent('Member',['*member_id']),'1','write','0..*',ent('Review',['*rid'])),q:'How is the write line recorded in the tables?',o:['member_id copied into each Review row','rid copied into each Member row','A separate Writes table with both keys'],a:0,why:'The 1 is next to Member, so each review row holds exactly one member_id. Copied the other way, one Member cell would need a list of reviews.',src:'ws'},
       {id:'play-c2',ctx:dia(ent('Tutors',['*tutor_id']),'2..n','Teach in','0..3',ent('Teams',['*team_id'])),q:'How is the Teach in line recorded in the tables?',o:['tutor_id copied into each Teams row','team_id copied into each Tutors row','Its own table holding both keys'],a:2,why:'The maxes are n and 3, so both ends are many. Either copy would need several keys in one cell, so the line keeps its own table.',src:'lec2'}],
-    learn:{ title:'Recording a line in the **tables**', go:'Try 6 lines',
+    points:'About 12 of 50 points',
+    read:{ title:'Recording a line in the **tables**', go:'Try 6 lines',
       idea:'Copy the key from the end with max 1 into the other table. Copy the other way and a cell needs two values.',
-      explain:["When a line becomes part of a table, you record it by copying one entity's key into the other entity's table as a foreign key. A table cell can hold only one value, so the copy only works in one direction: from the end whose max is 1. If you copy from the \"many\" end, some row would need a list of keys in a single cell, which is not allowed. When both ends are many, no copy works, so the line gets its own table."],
-      example:`${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}<div class="flow">${tbl('Team key into Player',['*player_id','~team'],[['P1','Owls'],['P2','Owls'],['P3','Hawks']],{newCol:1})}${tbl('Player key into Team',['*name','~players'],[['Owls',{cls:'broken',html:'P1, P2<span class="tag">2 values</span>'}],['Hawks','P3']],{newCol:1})}</div>`,
-      steps:['The 1 is next to Team, so each player row gets one team. Works.','Copy the other way and Owls needs "P1, P2" in one cell. Broken.','Many on both ends? Then the line gets its own table.'] },
+      sections:[
+        {h:'A foreign key records a line', html:`<p>When a model becomes tables, every line has to be recorded somehow. Usually you record it by copying one entity's key into the other entity's table. The copied column is a <b>foreign key</b>, drawn with a dashed underline: it points back at one row of the other table.</p>`},
+        {h:'Why the copy only works from the max-1 end', html:`<p>A table cell can hold only one value. So the copy only works in one direction: from the end whose max is 1. Copy from the "many" end and some row needs a list of keys in a single cell, which is never allowed.</p>${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}<div class="flow">${tbl('Team key into Player',['*player_id','~team'],[['P1','Owls'],['P2','Owls'],['P3','Hawks']],{newCol:1})}${tbl('Player key into Team',['*name','~players'],[['Owls',{cls:'broken',html:'P1, P2<span class="tag">2 values</span>'}],['Hawks','P3']],{newCol:1})}</div><p>The 1 is next to Team, so each player row gets exactly one team: that works. Copy the other way and the Owls row needs "P1, P2" in one cell, which breaks.</p>`},
+        {h:'Max 1 on both ends, or on neither', html:`<p>When both ends have max 1, either copy keeps one value per cell, so either direction is correct. Rows with no partner hold null. When both ends are many, no copy works, so the line becomes a table of its own, named as a noun (Enrolls becomes Enrollments). Its primary key is both keys together, and each is also a foreign key back to its entity.</p><div class="codeish">${rel('Enrollments',['*~student_id','*~section_id'])}</div>`}],
+      boxes:{ rule:'Find the end with max 1 and copy that entity\'s key into the table on the other end. Max 1 on both ends: either way. Many on both ends: the line keeps its own table, named as a noun.', trap:'Copying the key from the many end. The table looks fine until one row needs two values in one cell.', why:'A cell holds one value, and only the max-1 end guarantees each row has at most one key to store.' },
+      sheet:['!! Copy the key FROM the max-1 end INTO the other table.','Max 1 on both ends: either direction; rows with no partner hold null.','Many on both ends: its own table, named as a noun. PK = both keys, each also an FK.'] },
     rule:'Find the end with max 1 and copy that entity\'s key into the table on the other end. Max 1 on both ends: either way. Many on both ends: the line keeps its own table, named as a noun.',
     panel:'', steps:[
       foldStep({verb:'Contains',A:'Garden',Ak:'name',B:'Plot',Bk:'plot_number',mA:'1',mB:'1..n',Ai:['Elm Street','Riverside'],Bi:['11','12','13'],links:[[0,0],[0,1],[1,2]],fkInB:'garden.name',fkInA:'plots',jt:'Contains',jA:'garden_name',jB:'plot_number',story:'Each plot belongs to exactly 1 garden. Each garden has 1 or more plots.',src:'lec2',how:['Find the end with max 1','Copy that entity\'s key across','Then try the wrong ones']}),
@@ -695,11 +801,15 @@ const LAB = {
     check:[
       {id:'ext-c1',ctx:'<p>Chirp chat app: User 1..* ── Receives ── 0..* Message, with <b>read_at</b> on the line (when that user opened that message).</p>',q:'Where does read_at go in the tables?',o:['In User, beside each user\'s name','In Message, beside each message\'s text','In Receipts, the Receives line\'s own table'],a:2,why:'read_at is about one recipient and one message. Receives is many on both ends, so it keeps its own table, Receipts, and the attribute goes with it.',src:'wsm'},
       {id:'ext-c2',ctx:'<p>Ground is a kind of Plot(<span class="pk">plot_number</span>) with no attributes of its own.</p>',q:'What does Ground become in the tables?',o:['No table, since it has no attributes of its own','Ground(plot_number), with it as both PK and FK','Ground(ground_id), with a new key of its own'],a:1,why:'Even with no attributes of its own, a child gets a relation that reuses the parent\'s key as its primary key and as a foreign key back to Plot.',src:'lec3'}],
-    learn:{ title:'Facts on a line, and **kinds of things**', go:'Try 4 cases',
+    points:'About 6 of 50 points',
+    read:{ title:'Facts on a line, and **kinds of things**', go:'Try 4 cases',
       idea:'Facts about a connection travel with the line. A child table reuses its parent\'s key.',
-      explain:["Sometimes a fact belongs to the connection itself rather than to either entity. A grade, for example, is about one student in one section, so it can't live in Student or in Section; it sits on the line. Wherever that line ends up in the tables, its facts go with it. Inheritance is a different case: a child entity is a kind of its parent (a car is a kind of vehicle), so its table reuses the parent's key as both its primary key and a foreign key back to the parent."],
-      example:`${darkbox(dia(ent('Student',['*student_id']),'0..*','Enrolls','0..*',ent('Section',['*section_id']),'grade'))}<div class="codeish">${rel('Enrollments',['*~student_id','*~section_id','grade'])}<br>${rel('Car',['*~vin','seats'])} <span style="color:var(--muted)">(a kind of Vehicle)</span></div>`,
-      steps:['grade is about one student in one section, so it sits on the line.','Many on both ends, so Enrollments gets its own table, with grade.','Car is a kind of Vehicle: its key is vin, which also points back at Vehicle.'] },
+      sections:[
+        {h:'Facts that belong to the line', html:`<p>Sometimes a fact belongs to the connection itself rather than to either entity. A grade is about one student in one section, so it can't live in Student (a student has many grades) or in Section (a section gives many grades). It sits on the line, drawn as a small box attached by a dashed line.</p>${darkbox(dia(ent('Student',['*student_id']),'0..*','Enrolls','0..*',ent('Section',['*section_id']),'grade'))}<p>Wherever the line ends up in the tables, its facts go with it. Enrolls is many on both ends, so it becomes Enrollments, and grade goes there.</p><div class="codeish">${rel('Enrollments',['*~student_id','*~section_id','grade'])}</div>`},
+        {h:'When a pair can repeat, the key grows', html:`<p>The key of a line's own table is normally both entity keys together. If the same pair can happen more than once (the same student takes the same section again in a later term), two rows would share that key, so the database would reject the second one. Add the fact that tells the repeats apart to the key: here, the term.</p><div class="codeish">${rel('Enrollments',['*~student_id','*~section_id','*term','grade'])}</div>`},
+        {h:'Inheritance: a kind of its parent', html:`<p>A child entity is a kind of its parent: a car is a kind of vehicle, drawn with a hollow triangle pointing at the parent. The child's table reuses the parent's key, and that one column is both its primary key and a foreign key back to the parent. That link says "this car row is the same thing as that vehicle row."</p><div class="codeish">${rel('Vehicle',['*vin','make'])}<br>${rel('Car',['*~vin','seats'])}</div>`}],
+      boxes:{ rule:'Attributes that sit on a line go wherever the line ends up. A child entity takes its parent\'s key as both its primary key and a foreign key.', trap:'Giving a child table a brand new key of its own. That cuts the link to the parent row.', why:'A line\'s fact has exactly one value per pair, and the child is the same thing as its parent row, so each one goes where its value is single.' },
+      sheet:['Fact on a line: goes wherever the line ends up (usually its own table).','If the same pair can repeat, add what tells the repeats apart (a date, a term) to the PK.','!! Child table: parent\'s key as PK + FK. No new key.'] },
     rule:'Attributes that sit on a line go wherever the line ends up. A child entity takes its parent\'s key as both its primary key and a foreign key.',
     context: ctxbox('Reserves', dia(VOL,'0..*','Reserves','0..*',ent('Raised',['monthly_fee']),'date_reserved, guest_name'), 'A volunteer reserves a raised bed for a guest, for one day. The small box on the line holds facts about one reservation.'), panel: BASICS,
     steps:[
@@ -741,53 +851,55 @@ const LAB = {
     check:[
       {id:'gar-c1',ctx:dia(ent('User',['*id']),'1','Sends','0..*',ent('Message',['*id']))+dia(ent('User',['*id']),'1..*','Receives','0..*',ent('Message',['*id'])),q:'After converting the Chirp model, which of its lines keep their own relation?',o:['Only Sends','Only Receives','Both Sends and Receives','Neither of them'],a:1,why:'Sends has a 1 next to User, so it folds into Message as sender_id. Receives is many on both ends, so it keeps its own relation, Receipts.',src:'wsm'},
       {id:'gar-c2',ctx:dia(ent('User',['*id']),'1','Sends','0..*',ent('Message',['*id']))+dia(ent('User',['*id']),'1..*','Receives','0..*',ent('Message',['*id'])),q:'A first pass writes one relation per box and per line: User, Message, Sends and Receives. How many are left after folding?',o:['Two','Three','Four'],a:1,why:'Sends folds into Message, so its relation goes away. Receives stays as Receipts. That leaves User, Message and Receipts.',src:'wsm'}],
-    learn:{ title:'The **conversion recipe**', go:'Convert the garden',
+    points:'About 6 of 50 points',
+    read:{ title:'The **conversion recipe**', go:'Step through the garden',
       idea:'A table per box and per line, then fold every line with a max-1 end, keep many-to-many lines, and give children the parent\'s key.',
-      explain:["Converting a whole model follows a recipe. First write one table for every box and every line, which is correct but has extra tables. Then look at each line: if one end has max 1, fold it into the other table by copying that end's key across, and delete the line's table. Lines that are many on both ends keep their own table. Finally, inheritance children take the parent's key as their primary key and foreign key."],
-      example:`<div class="codeish">${rel('Team',['*name'])} · ${rel('Player',['*player_id'])} · ${rel('Has',['*team','*player_id'])}<br>→ ${rel('Team',['*name'])} · ${rel('Player',['*player_id','~team'])}</div>`,
-      steps:['Naive: one table each for Team, Player and the Has line.','Has has a 1 next to Team, so fold it into Player.','Result: two tables instead of three.'] },
+      sections:[
+        {h:'Start naive, then finish', html:`<p>Converting a whole model follows a recipe. First write one table for every box and every line. That is correct but has extra tables. Then work through the lines one at a time, using these three rules.</p><ol><li>If a line has a max-1 end, fold it: copy that end's key into the other table and delete the line's table.</li><li>If a line is many on both ends, keep its table, name it as a noun, and bring the line's facts along.</li><li>Give every inheritance child the parent's key as its primary key and foreign key.</li></ol>`},
+        {h:'The recipe on a small model', html:`${darkbox(dia(ent('Team',['*name']),'1','has','1..*',ent('Player',['*player_id'])))}<div class="codeish">${rel('Team',['*name'])} · ${rel('Player',['*player_id'])} · ${rel('Has',['*team','*player_id'])}</div><p>Naive: one table each for Team, Player and the has line. The 1 is next to Team, so has folds into Player as a team column, and the Has table goes away.</p><div class="codeish">${rel('Team',['*name'])} · ${rel('Player',['*player_id','~team'])}</div>`}],
+      boxes:{ rule:'One table per box and per line, then fold every line that has a max-1 end, keep many-to-many lines, and give children the parent\'s key.', trap:'Stopping at the naive tables. They are not wrong, but the quiz expects every foldable line folded.', why:'Folding removes tables that only repeat what one foreign key can say.' },
+      sheet:['!! Recipe: naive tables, fold max-1 lines, keep many-to-many, children reuse the parent key.','Count check: boxes + kept lines = final number of tables.'] },
     rule:'The garden model goes from 8 naive relations to 6: Contains and Tended By fold away, Reserves stays as Reservations, and Raised and Ground take the parent\'s key.',
     panel: pane('The finished garden CM', dia(GD,'1','Contains','1..n',PL)+dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number']))+dia(ent('Volunteer'),'0..*','Reserves','0..*',ent('Raised',['monthly_fee']),'date_reserved, guest_name'), 'Raised and Ground are kinds of plot.'),
     steps:[
-    { type:'info', id:'garden-1', src:'lec3', title:'Start **naive**: one relation per box and per line',
-      lead:'5 entities + 3 associations = 8 relations. Not wrong, just not finished.',
-      html:`<div class="rels">${[rel('Garden',['*name','address','acres','num_sheds']),rel('Plot',['*plot_number']),rel('Ground',['*plot_number']),rel('Raised',['*plot_number','monthly_fee']),rel('Volunteer',['*number','name','phone','email']),rel('Contains',['*name','*plot_number']),rel('TendedBy',['*plot_number','*number']),rel('Reservation',['*volunteer.number','*plot_number','*date_reserved','guest_name'])].map(x=>`<div>${x}</div>`).join('')}</div>` },
-    { type:'choice', id:'g-contains', src:'lec3', title:'What happens to **Contains**?',
-      lead:'Garden 1 ── Contains ── 1..n Plot.',
-      how:['Find the max on each end','Fold from the max-1 end'],
-      options:[
-        {label:'Fold it: copy the garden\'s name into Plot', sub:'Plot(plot_number, garden.name)', verdict:'ok', why:'Max 1 is next to Garden, so each plot row holds one garden name. The Contains relation is deleted.', pulse:'contains-l'},
-        {label:'Fold it: copy plot numbers into Garden', sub:'Garden(name, address, plot_number)', verdict:'bad', why:'The number next to Plot is 1..n (many), so a garden row would need a list of plots in one cell.', pulse:'contains-r'},
-        {label:'Keep Contains as its own table', sub:'Contains(name, plot_number)', verdict:'meh', why:'It works, but one end has max 1, so the expected answer folds it.'}],
-      hint:'Which end of Contains has a max of 1?' },
-    { type:'choice', id:'g-tended', src:'lec3', title:'What happens to **Tended By**?',
-      lead:'Plot 0..1 ── Tended By ── 0..1 Volunteer.',
-      how:['Both ends have the same max.'],
-      options:[
-        {label:'Only volunteer.number into Plot', sub:'Plot(plot_number, volunteer.number)', verdict:'meh', why:'That is a common choice and it is correct, but it is not the only correct one.', pulse:'tendedby-r'},
-        {label:'Either direction works', sub:'Into Plot or into Volunteer', verdict:'ok', why:'Max 1 on both ends, so either fold keeps one value per cell. Unassigned rows just hold null. Say which one you picked.', pulse:'tendedby-l'},
-        {label:'It must keep its own table', sub:'TendedBy(plot_number, volunteer.number)', verdict:'bad', why:'Only many-to-many lines must keep their own table. This one is 0..1 on both ends.'}],
-      hint:'Check the max on both ends of Tended By.' },
-    { type:'choice', id:'g-reserves', src:'lec3', title:'What happens to **Reserves**?',
-      lead:'Volunteer 0..* ── Reserves ── 0..* Raised, with date_reserved and guest_name on the line.',
-      options:[
-        {label:'Fold volunteer.number into Raised', sub:'Raised(plot_number, monthly_fee, volunteer.number)', verdict:'bad', why:'The number next to Volunteer is 0..* (many): one bed is reserved by many volunteers.', pulse:'reserves-l'},
-        {label:'It stays, renamed Reservations', sub:'Its own relation, with the line\'s facts', verdict:'ok', why:'Many on both ends, so it keeps its own relation, named as a noun. Its FKs point at Volunteer and at Raised (only raised beds can be reserved), and date_reserved is in the PK.', pulse:'reserves-r'}],
-      hint:'Is either end of Reserves max 1?' },
-    { type:'info', id:'garden-final', src:'lec3', title:'The **final answer**: 6 relations',
-      lead:'Changed relations are highlighted. The children take the parent\'s key as PK and FK.',
-      html:`<div class="rels">${[rel('Garden',['*name','address','acres','num_sheds']),`<span class="new">${rel('Plot',['*plot_number','~garden.name','~volunteer.number'])}</span>`,`<span class="new">${rel('Ground',['*~plot_number'])}</span>`,`<span class="new">${rel('Raised',['*~plot_number','monthly_fee'])}</span>`,rel('Volunteer',['*number','name','phone','email']),`<span class="new">${rel('Reservations',['*~volunteer.number','*~plot_number','*date_reserved','guest_name'])}</span>`].map(x=>`<div>${x}</div>`).join('')}</div><p class="prose" style="margin-top:8px">Also correct, using the other direction for Tended By: Plot(<span class="pk">plot_number</span>, <span class="fk">garden.name</span>) and Volunteer(<span class="pk">number</span>, name, phone, email, <span class="fk">plot_number</span>).</p>` }
+    { type:'trace', id:'g-trace', src:'lec3', title:'Step through the **garden** conversion',
+      lead:'Press Next change to apply one rule at a time. Three times, you predict the change before you see it.',
+      how:['Predict the change','Find the max on each end','Watch which table changes'],
+      context: ctxbox('The garden model', dia(GD,'1','Contains','1..n',PL)+dia(PL,'0..1','Tended By','0..1',ent('Volunteer',['*number']))+dia(ent('Volunteer'),'0..*','Reserves','0..*',ent('Raised',['monthly_fee']),'date_reserved, guest_name'), 'Raised and Ground are kinds of Plot.'),
+      frames:[
+        { show: gRels([[GR.garden],[GR.plot0],[GR.ground0],[GR.raised0],[GR.vol],[GR.contains],[GR.tended],[GR.resv0]]),
+          say:'Start naive: one relation for each of the 5 boxes and each of the 3 lines, 8 in all. That is correct, just not finished.' },
+        { show: gRels([[GR.garden],[GR.plot1,'new'],[GR.ground0],[GR.raised0],[GR.vol],[GR.contains,'gone'],[GR.tended],[GR.resv0]]),
+          say:'Contains folds into Plot: each plot row gets the one garden name it belongs to, and the Contains relation is deleted. 7 relations left.',
+          ask:{ q:'On the Contains line, the number next to Garden is 1 and the number next to Plot is 1..n. What happens to the line?', o:['It folds: each Plot row gets garden.name','It folds: each Garden row gets plot_number','It stays as its own Contains relation'], a:0,
+            why:'The 1 is next to Garden, so each plot belongs to exactly one garden and its row can hold that one name. Copying plot numbers into Garden would need a list of plots in one cell.' } },
+        { show: gRels([[GR.garden],[GR.plot2,'new'],[GR.ground0],[GR.raised0],[GR.vol],[GR.tended,'gone'],[GR.resv0]]),
+          say:'Tended By folds too. This answer copies volunteer.number into Plot; copying plot_number into Volunteer is just as correct. 6 relations left.',
+          ask:{ q:'On the Tended By line, the number next to Plot is 0..1 and the number next to Volunteer is 0..1. What happens to the line?', o:['It folds, and either direction is correct','It folds, but only into the Plot table','It stays as its own TendedBy relation'], a:0,
+            why:'Max 1 is on both ends, so copying either key keeps one value per cell. Unassigned rows hold null, which the 0 in 0..1 allows.' } },
+        { show: gRels([[GR.garden],[GR.plot2],[GR.ground0],[GR.raised0],[GR.vol],[GR.resv,'new']]),
+          say:'Reserves is many on both ends, so it keeps its own relation, renamed Reservations, and its two facts come with it. Its keys point at Volunteer and at Raised.',
+          ask:{ q:'On the Reserves line, the numbers next to Volunteer and next to Raised are both 0..*, and date_reserved and guest_name sit on the line. What happens to the line?', o:['It stays, renamed Reservations, with the line\'s facts','It folds: each Raised row gets volunteer.number','It folds: each Volunteer row gets plot_number'], a:0,
+            why:'Both ends are many, so neither copy fits in one cell. The line keeps its own table, and date_reserved joins the key so a volunteer can reserve the same bed on different days.' } },
+        { show: gRels([[GR.garden],[GR.plot2],[GR.ground,'new'],[GR.raised,'new'],[GR.vol],[GR.resv]]),
+          say:'Raised and Ground are kinds of Plot, so each one takes plot_number as its primary key and as a foreign key back to Plot.' },
+        { show: gRels([[GR.garden],[GR.plot2],[GR.ground],[GR.raised],[GR.vol],[GR.resv]]),
+          say:'Done: 6 relations. Contains and Tended By folded away, Reserves stayed as Reservations, and the two children reuse the parent\'s key.' }] }
     ]},
 
   { id:'poly', short:'Poly', title:'Polymorphic associations', minutes:5,
     check:[
       {id:'poly-c1',ctx:'<p class="mono">Photos(<span class="pk">photo_id</span>, owner_type, owner_id)</p><p>owner_id holds a People id when owner_type is "person" and a Pages id when it is "page".</p>',q:'Can owner_id be a foreign key?',o:['Yes, to People, since most photos belong to people','No, because it points into two different tables','Yes, as long as owner_type is always filled in'],a:1,why:'A foreign key must point at one table. owner_id points into People on some rows and Pages on others, so the database can\'t check it.',src:'lec3'},
       {id:'poly-c2',q:'A photo belongs to a person or a page. Which design lets the database check every photo\'s owner?',o:['Two nullable columns, person_id and page_id','One owner_id column with owner_type beside it','A shared parent Account that Photos points at'],a:2,why:'With a shared parent, Photos has one ordinary foreign key to Accounts, so every owner must be a real account. The other designs leave a column unchecked or let both columns be filled.',src:'lec3'}],
-    learn:{ title:'When something links to **this OR that**', go:'Fix the reviews site',
+    points:'About 4 of 50 points',
+    read:{ title:'When something links to **this OR that**', go:'Fix the reviews site',
       idea:'A foreign key can point at only one table. If something links to this OR that, link to a shared parent.',
-      explain:["A foreign key is a promise that its value matches a row in one specific table, and the database checks that promise for you. Trouble starts when a row should point at either one table or another, like a review that is about a book or a movie. One column can't promise to match two different tables, so the database stops checking. The fix is to make both tables kinds of a shared parent and point at the parent, which brings back one ordinary foreign key."],
-      example:`<div class="pair"><div><div class="codeish">${rel('Photos',['*photo_id','owner_type','owner_id'])}</div><p class="cap">Broken: owner_id can point at People or Pages.</p></div><div><div class="codeish">${rel('Accounts',['*account_id'])}<br>${rel('People',['*~account_id','name'])}<br>${rel('Pages',['*~account_id','title'])}<br>${rel('Photos',['*photo_id','~account_id'])}</div><p class="cap">Fixed: Photos points at one table.</p></div></div>`,
-      steps:['owner_id points at People on some rows and Pages on others, so the database can\'t check it.','Make People and Pages kinds of Account.','Photos now points at Accounts only, so every row gets checked.'] },
+      short:`<p>A foreign key points at exactly one table. When a row should point at one table OR another (a photo owned by a person or a page), one column can't do it, so give the two a shared parent and point at the parent instead.</p>`,
+      sections:[
+        {h:'A foreign key is a promise about one table', html:`<p>A foreign key is a promise that its value matches a row in one specific table, and the database checks that promise for you on every insert. This is called <b>referential integrity</b>. Trouble starts when a row should point at one table or another, like a photo owned by a person or by a page. A single owner_id column can't promise to match two different tables, so the database stops checking it.</p><div class="codeish">${rel('Photos',['*photo_id','owner_type','owner_id'])}</div><p>Here owner_id means a People id on some rows and a Pages id on others, so it can't be a foreign key, and nothing stops owner_id = 99 when no person or page 99 exists.</p>`},
+        {h:'The fix: a shared parent', html:`<p>Make both tables kinds of one parent, and point at the parent. Now there is one ordinary foreign key again, and every row is checked.</p><div class="codeish">${rel('Accounts',['*account_id'])}<br>${rel('People',['*~account_id','name'])}<br>${rel('Pages',['*~account_id','title'])}<br>${rel('Photos',['*photo_id','~account_id'])}</div>`}],
+      boxes:{ rule:'When something links to "this OR that," give the two a common parent and link to the parent. Then one ordinary foreign key works.', trap:'A type column plus one id column. It looks tidy, but the id can\'t be a foreign key, so bad values get in.', why:'The database can only check a column against one table, so the design has to bring the choice back to one table.' },
+      sheet:['FK = points at ONE table.','!! "This OR that": shared parent; link to the parent.','A type column plus an id: not an FK, so nothing is checked.'] },
     rule:'When something links to "this OR that," give the two a common parent and link to the parent. Then one ordinary foreign key works.',
     context: ctxbox('Reviews site (Worksheet 5)', `<div class="mono" style="font-size:13px;line-height:1.8">Books(<span class="pk">bid</span>, author, pages)<br>Movies(<span class="pk">vid</span>, director, minutes)<br>Reviews(<span class="pk">rid</span>, date, text)</div>`, 'A review describes a book OR a movie, never both. Referential integrity means every FK value points at a row that really exists.'), panel: BASICS,
     steps:[
@@ -804,13 +916,17 @@ const LAB = {
       hint:'A foreign key must point at exactly one table. Which fix leaves Reviews pointing at one table?' }
     ]},
 
-  { id:'practice', short:'Practice', title:'Practice in the quiz format', minutes:10,
+  { id:'practice', short:'Practice', title:'Practice in the quiz format', minutes:12,
     check:[],   /* practice in the quiz's own format: no quick check, so nobody skips the rehearsal */
-    learn:{ title:'Writing a relation the way the **quiz** wants it', go:'Build 4 relations',
+    points:'About 15 of 50 points (the written part)',
+    read:{ title:'Writing a relation the way the **quiz** wants it', go:'Build 4 relations',
       idea:'On paper: the entity\'s own columns, its key solid-underlined, copied keys dashed, and nothing that belongs to another entity.',
-      explain:["On the quiz you write each relation by hand, so the format matters as much as the content. A relation lists the entity's own columns, with its primary key underlined with a solid line. Any key copied in from another entity is a foreign key, underlined with a dashed line. A column that describes a different entity stays out, even if it sounds related. When a foreign key points at a table with a two-column key, both columns come across together as one foreign key."],
-      example:`${darkbox(dia(ent('Team',['*name','city']),'1','has','1..*',ent('Player',['*player_id','name'])))}<div class="codeish">${rel('Player',['*player_id','name','~team'])}</div>`,
-      steps:['Player\'s own columns: player_id (the key) and name.','The has line folds into Player, so team comes in with a dashed underline.','city belongs to Team, so it stays out. Here, tap columns to mark them.'] },
+      sections:[
+        {h:'The format on paper', html:`<p>On the quiz you write each relation by hand, so the format matters as much as the content. A relation lists the entity's own columns, with its primary key underlined with a solid line. Any key copied in from another entity is a foreign key, underlined with a dashed line. A column that describes a different entity stays out, even if it sounds related.</p>${darkbox(dia(ent('Team',['*name','city']),'1','has','1..*',ent('Player',['*player_id','name'])))}<div class="codeish">${rel('Player',['*player_id','name','~team'])}</div><p>Player keeps its own columns, player_id and name. The has line folds into Player, so team comes in with a dashed underline. city describes a team, so it stays in Team.</p>`},
+        {h:'Composite keys come across together', html:`<p>Some tables need two columns to tell rows apart: a course section is identified by its department and its number together. When a foreign key points at a table like that, both columns come across, and together they are <i>one</i> foreign key, not two.</p><div class="codeish">${rel('Course',['*dept','*num','title'])}<br>${rel('Section',['*section_id','~dept','~num','room'])}</div>`},
+        {h:'How this page types underlines', html:`<p>A typing box can't underline, so the write-on-paper step's model answer uses a star for a primary key column and a tilde for a foreign key column: <span class="mono">*key</span> means solid underline, <span class="mono">~key</span> means dashed, and <span class="mono">*~key</span> means both. On paper, use the underlines.</p>`}],
+      boxes:{ rule:'Fold every line that has a max of 1, keep many-to-many lines as their own tables, and carry every column of a composite key as one foreign key.', trap:'Splitting a composite foreign key into two separate ones. Neither column identifies the row on its own.', why:'The grader checks the underlines as well as the columns, so a right table with wrong marks still loses points.' },
+      sheet:['!! PK: solid underline. FK: dashed underline. PK + FK: both.','Another entity\'s columns stay out.','Composite key: both columns come across as ONE foreign key.'] },
     rule:'Fold every line that has a max of 1, keep many-to-many lines as their own tables, and carry every column of a composite key as one foreign key.',
     context: ctxbox('Reviews site (Worksheet 5)', dia(ent('Members',['*member_id','name','email']),'1','add','0..*',ent('Titles',['*tid','name','year','genre','status']))+dia(ent('Members'),'1','write','0..*',ent('Reviews',['*rid','date','text']))+dia(ent('Reviews'),'1..*','describe','1',ent('Titles')), 'Books (pages) and Movies (minutes) are kinds of Titles.'), panel: BASICS,
     steps:[
@@ -878,7 +994,13 @@ const LAB = {
         {name:'building', start:0, want:2, ok:'building is part of the foreign key to Room', bad:'building is half of the FK to Room. Mark it FK only; together with roomNum it is one composite foreign key.'},
         {name:'roomNum', start:0, want:2, ok:'roomNum is part of the foreign key to Room', bad:'roomNum alone does not identify a room, but with building it does. Mark it FK only, as part of one composite FK.'}],
       model: rel('Stay',['*stayNum','checkIn','checkOut','~guestNum','~building','~roomNum'])+'<p>(building, roomNum) is one composite foreign key to Room, not two separate ones.</p>',
-      note:'A common slip: writing building → Room and roomNum → Room as two separate foreign keys. They only identify a room together.' }
+      note:'A common slip: writing building → Room and roomNum → Room as two separate foreign keys. They only identify a room together.' },
+    { type:'write', id:'w-reviews', src:'ws', title:'Write the **reviews site** relations on paper',
+      lead:'Write every relation for the reviews site in the diagram below, the way the quiz asks: primary keys underlined, foreign keys dashed.',
+      ask:'Write all of them on paper first. You can also type them here, with * for a primary key and ~ for a foreign key.',
+      model:'Members(*member_id, name, email)\nTitles(*tid, name, year, genre, status, ~member_id)\nBooks(*~tid, pages)\nMovies(*~tid, minutes)\nReviews(*rid, date, text, ~member_id, ~tid)',
+      rubric:['Members has member_id as its primary key, with name and email.','Titles has tid as its primary key and member_id as a foreign key to Members, from the add line.','Reviews has rid as its primary key, with member_id (the write line) and tid (the describe line) as foreign keys.','Books and Movies each use tid as both their primary key and a foreign key to Titles.','No relation holds a column that belongs to another entity, such as email in Titles.','There are exactly five relations, with no tables for add, write or describe, since each of those lines has a max-1 end.'],
+      note:'Two different member_id columns appear: the one in Titles comes from the add line and the one in Reviews from the write line. Naming them added_by and author_id makes them easy to tell apart.' }
     ]},
 
   { id:'quiz', short:'Quiz', title:'Final quiz', minutes:10, type:'quiz', panel: QUIZRULES+BASICS,
@@ -915,12 +1037,12 @@ const LAB = {
    ENGINE (identical in every lab; edit LAB above, not this)
    ===================================================================== */
 (function(){
-const ENGINE='1.9.1';   /* study-lab engine version; bump with VERSION */
+const ENGINE='2.0.0';   /* study-lab engine version; bump with VERSION */
 orderAnswers(LAB);   /* shuffle answer positions once, seeded by id (see the helper above BEGIN CONTENT) */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const KEY='lab:'+LAB.course+':'+LAB.quiz;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({lv:S.lv,st:S.st,view:S.view,cleared:S.cleared,streak:S.streak,best:S.best,rules:S.rules,missed:S.missed,guessed:S.guessed,sortDone:S.sortDone,builder:S.builder,quiz:S.quiz,kiv:S.kiv,fx:S.fx,learned:S.learned,checks:S.checks,ord:2}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({lv:S.lv,st:S.st,view:S.view,cleared:S.cleared,streak:S.streak,best:S.best,rules:S.rules,missed:S.missed,guessed:S.guessed,sortDone:S.sortDone,builder:S.builder,quiz:S.quiz,kiv:S.kiv,fx:S.fx,learned:S.learned,checks:S.checks,planSeen:S.planSeen,readOpen:S.readOpen,ord:2}))}catch(e){}};
 const saved=load();
 /* progress saved under an older answer order stores positions that no longer match: drop just those.
    ord 1 (engine 1.4.0) shuffled choice, grid, ces and quiz; ord 2 (1.6.0) also sort items, builder columns and clause slots. */
@@ -928,14 +1050,18 @@ if(saved&&saved.ord!==2){ const typed={}; LAB.levels.forEach(l=>(l.steps||[]).fo
   const drop=saved.ord===1?['sort','builder','clause']:['sort','builder','clause','grid','ces'];
   Object.keys(saved.builder||{}).forEach(id=>{ if(drop.includes(typed[id])) delete saved.builder[id]; });
   saved.sortDone={}; if(saved.ord!==1) saved.quiz=null; }
-const S=Object.assign({lv:0,st:0,view:null,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,kiv:false,fx:true,best:0,checks:{}},saved||{});
+const S=Object.assign({lv:0,st:0,view:null,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,kiv:false,fx:true,best:0,checks:{},planSeen:false,readOpen:false},saved||{});
 if(!S.checks) S.checks={};
 /* quick check: 1 to 3 questions at the top of a level. Right and sure on all of them, and the student may skip the level.
    It runs once per level (Start over resets it), never touches the streak or the review pile, and the quiz level has none. */
 const hasCheck=i=>{ const l=LAB.levels[i]; return !!l&&l.type!=='quiz'&&Array.isArray(l.check)&&l.check.length>0; };
+/* the teaching view of a level: its Read half when it has one (2.0), else its Learn card (1.x labs), else the questions */
+const teachView=i=>{ const l=LAB.levels[i]; return l.read?'read':l.learn?'learn':'step'; };
+const hasTeach=i=>{ const l=LAB.levels[i]; return !!(l&&(l.read||l.learn)); };
 function entryView(i){ const l=LAB.levels[i], k=S.checks[i];
+  if(i===0&&LAB.plan&&!S.planSeen) return 'plan';
   if(hasCheck(i)&&!(k&&k.result)&&!S.cleared.includes(i)&&!S.learned[i]) return 'check';
-  return (l.learn&&!S.learned[i])?'learn':'step'; }
+  return (hasTeach(i)&&!S.learned[i])?teachView(i):'step'; }
 if(!S.view) S.view=entryView(0);
 S.picks={}; S.lstep={}; S.hint=false; S.gain=false; S.animate=true; S.after=[]; S.milestone=0; S.justCleared=-1; S.resumed=!!(saved&&(saved.lv||saved.st)); S.resetArm=false; S.drawer=null;
 const hm=(location.hash||'').match(/^#L(\d+)$/); if(hm){const i=+hm[1]-1; if(LAB.levels[i]){S.lv=i;S.st=0;S.view=entryView(i);S.resumed=false;}}
@@ -971,12 +1097,14 @@ function fx(kind, at){
 function later(f){ S.after.push(f); }
 function bumpStreak(){ S.streak++; S.gain=true; if(S.streak>(S.best||0))S.best=S.streak; if(S.streak%5===0){ S.milestone=S.streak; later(()=>fx('burst',document.getElementById('streak'))); } }
 
+/* every level's cheat sheet lines, in order; a line starting with !! is one the student must not leave off */
+const SHEET=LAB.levels.flatMap((l,i)=>(((l.read&&l.read.sheet)||l.sheet||[]).map(x=>({i,x}))));
 /* ---------- rail ---------- */
 function renderRail(){
   const lv=LV(), st=STEP();
   let panel=(st&&st.panel)||lv.panel||'';
   if(isQuiz()){ panel = lv.panel || QUIZRULES; }
-  const tiles=LAB.levels.map((l,i)=>{ const tested=!!(S.checks[i]&&S.checks[i].skipped); const c=[ 'tile', S.cleared.includes(i)?'cleared':'', tested?'tested':'', i===S.lv?'current':'', l.type==='quiz'?'quiz':'', i===S.justCleared?'just':'' ].join(' '); return `<button class="${c}" data-go="${i}" title="Level ${i+1}: ${esc(l.title)} · about ${l.minutes} min${tested?' · skipped after the quick check':''}" aria-label="Level ${i+1}: ${esc(l.title)}${S.cleared.includes(i)?(tested?', skipped after the quick check':', cleared'):''}">${l.type==='quiz'?'QUIZ':i+1}</button>`; }).join('');
+  const tiles=LAB.levels.map((l,i)=>{ const tested=!!(S.checks[i]&&S.checks[i].skipped); const c=[ 'tile', S.cleared.includes(i)?'cleared':'', tested?'tested':'', i===S.lv?'current':'', l.type==='quiz'?'quiz':'', i===S.justCleared?'just':'' ].join(' '); return `<button class="${c}" data-go="${i}" title="Level ${i+1}: ${esc(l.title)} · about ${l.minutes} min${l.points?' · '+esc(l.points):''}${tested?' · skipped after the quick check':''}" aria-label="Level ${i+1}: ${esc(l.title)}${S.cleared.includes(i)?(tested?', skipped after the quick check':', cleared'):''}">${l.type==='quiz'?'QUIZ':i+1}</button>`; }).join('');
   $('#rail').dataset.open=S.kiv; $('#rail').innerHTML=`
     <div class="brand-row"><div class="brand"><div class="brand-mark">${esc(LAB.mark)}</div><div><small>${esc(LAB.course)} · ${esc(LAB.quiz.toUpperCase())} · L${S.lv+1}/${LAB.levels.length}</small><b>${esc(LAB.name)}</b></div></div>
     <button class="kiv-toggle" id="kiv-toggle" aria-expanded="${S.kiv}" aria-controls="rail">${S.kiv?'Less':'More'} <span aria-hidden="true">${S.kiv?'▴':'▾'}</span></button></div>
@@ -985,6 +1113,7 @@ function renderRail(){
     <div class="tiles-wrap">
       <div class="tiles-meta"><span>Level ${S.lv+1} of ${LAB.levels.length} · ${esc(lv.short)}</span><span>${S.cleared.length} cleared</span></div>
       <div class="tiles" style="--n:${LAB.levels.length}">${tiles}</div>
+      ${LAB.plan||SHEET.length?`<div class="fx-row">${LAB.plan?'<button class="rail-btn" data-drawer="plan">The plan</button>':''}${SHEET.length?`<button class="rail-btn" data-drawer="sheet">Cheat sheet lines (${SHEET.length})</button>`:''}</div>`:''}
       <div class="fx-row"><button class="rail-btn" data-drawer="rules">Rules so far (${S.rules.length})</button><button class="rail-btn" id="fx-toggle" aria-pressed="${S.fx!==false}" style="flex:0 0 auto">Celebrations: ${S.fx!==false?'On':'Off'}</button></div>
     </div>`;
 }
@@ -992,12 +1121,12 @@ function renderRail(){
 /* ---------- status row ---------- */
 function statusRow(){
   const lv=LV(); let dots='';
-  if(S.view==='learn'||S.view==='check'){ dots='<div></div>'; }
+  if(S.view==='learn'||S.view==='check'||S.view==='read'||S.view==='plan'){ dots='<div></div>'; }
   else if(!isQuiz()&&S.view!=='cleared'){ dots=`<div class="dots" role="img" aria-label="Step ${S.st+1} of ${lv.steps.length}">${lv.steps.map((_,i)=>`<span class="${i<S.st?'done':i===S.st?'now':''}"></span>`).join('')}</div>`; }
   else dots='<div></div>';
   const missN=Object.keys(S.missed).length+Object.keys(S.guessed).length;
   const resume=S.resumed?`<div class="resume" id="resume">Picked up where you left off. <button class="linkbtn" id="startover">${S.resetArm?'Tap again to erase progress':'Start over'}</button></div>`:'';
-  return `<div class="status">${dots}<div class="status-r">${resume}<div class="streak${S.streak>=3?' hot':''}${S.gain?' flare':''}" id="streak" title="Quiz answers and fully correct practice answers in a row. Best: ${S.best||0}">${flame}<span>Streak ${S.streak}</span>${S.milestone?`<span class="milestone popnow">${S.milestone} in a row!</span>`:S.gain?'<span class="plus popnow">+1</span>':''}</div><button class="pill" data-drawer="missed">Review pile (${missN})</button></div></div>`;
+  return `<div class="status">${dots}<div class="status-r">${resume}<div class="streak${S.streak>=3?' hot':''}${S.gain?' flare':''}" id="streak" title="Quiz answers and fully correct practice answers in a row. Best: ${S.best||0}">${flame}<span>Streak ${S.streak}</span>${S.milestone?`<span class="milestone popnow">${S.milestone} in a row!</span>`:S.gain?'<span class="plus popnow">+1</span>':''}</div>${(S.view==='step'||S.view==='check')?'<button class="pill" id="askthis" title="Copies this screen, with your answer, as a question to paste into a chat">Ask about this</button>':''}<button class="pill" data-drawer="missed">Review pile (${missN})</button></div></div>`;
 }
 
 /* ---------- step renderers ---------- */
@@ -1154,6 +1283,54 @@ H.sandbox=(t,st)=>{ const b=sbState(st), d=t.dataset;
   else { const btn=document.querySelector(`[data-sba="${d.sba}"]`); if(btn) btn.focus({preventScroll:true}); }
   return true; };
 
+/* trace: a guided step-through, the 2.0 playground. A fixed script from the course, one change per press, a sentence
+   saying what changed and why, and a prediction at the moments that decide the answer.
+   {start?: HTML before the first change, frames:[{show: HTML (the whole state after this change), say: sentence,
+    ask?: {q, o:[...], a, why}}]}. A frame with ask shows the state before it and asks first; the change shows after the pick.
+   A right prediction adds to the streak; a wrong one never breaks it (this is learning, not testing). */
+function tstate(st){ if(!S.builder[st.id]) S.builder[st.id]={k:0,ans:{}}; return S.builder[st.id]; }
+R.trace=st=>{
+  const t=tstate(st), F=st.frames, n=F.length, f=F[t.k], a=t.ans[t.k], asking=!!(f.ask&&a===undefined);
+  const shown=asking?(t.k>0?F[t.k-1].show:(st.start||'')):f.show;
+  const bar=F.map((_,i)=>`<i class="${i<t.k?'done':i===t.k?'now':''}"></i>`).join('');
+  let ask='';
+  if(f.ask){ const q=f.ask;
+    if(asking) ask=`<div class="tr-ask rise"><h3>Predict first: ${esc(q.q)}</h3><div class="opts" style="grid-template-columns:minmax(0,1fr)">${q.o.map((o,i)=>`<button class="opt" data-topt="${i}"><span class="num">${i+1}</span><span class="opt-t"><b style="font:700 16px/1.35 var(--f-body)">${esc(o)}</b></span></button>`).join('')}</div></div>`;
+    else { const ok=a===q.a; ask=verdictHTML({verdict:ok?'ok':'bad',head:ok?'You called it':'Not what happens',why:`You predicted: ${esc(q.o[a])}. ${esc(q.why)}`},false); } }
+  const all=F.every((x,i)=>!x.ask||t.ans[i]!==undefined);
+  return { body:`<div class="card" id="trace"><div class="tr-top"><h3 style="font-size:16px">Change ${t.k+1} of ${n}</h3><div class="tr-bar" style="--tn:${n}" aria-hidden="true">${bar}</div></div><div class="tr-show">${shown||''}</div>${!asking&&f.say?`<p class="tr-say" aria-live="polite">${esc(f.say)}</p>`:''}${ask}<div class="tr-ctl">${t.k>0?'<button class="ghost" id="tprev">← Back a change</button>':''}${t.k<n-1?`<button class="btn" id="tnext" ${asking?'disabled':''}>Next change →</button>`:''}</div></div>`,
+    done:()=>t.k===n-1&&all, gateText: asking?'Make your prediction to see what happens':'Step through to the end to continue' };
+};
+H.trace=(t,st)=>{ const s=tstate(st), d=t.dataset;
+  if(d.topt!==undefined){ const f=st.frames[s.k]; if(!f.ask||s.ans[s.k]!==undefined) return true; s.ans[s.k]=+d.topt;
+    if(+d.topt===f.ask.a){ bumpStreak(); later(()=>fx('burst',document.querySelector('#trace .badge'))); } S.animate=true; render(); return true; }
+  if(t.id==='tnext'){ const f=st.frames[s.k]; if(f.ask&&s.ans[s.k]===undefined) return true;
+    if(s.k<st.frames.length-1){ s.k++; S.animate=true; render(); const b=$('#tnext:not([disabled])')||$('[data-topt="0"]')||$('#next'); if(b) b.focus({preventScroll:true}); } return true; }
+  if(t.id==='tprev'){ if(s.k>0){ s.k--; S.animate=true; render(); } return true; }
+  return false; };
+
+/* write: write it on paper, then grade yourself. {ask?: the instruction above the box, model: the model answer as text,
+   rubric:[lines a full answer needs, each a sentence], note?, habits?: false to hide LAB.habits}.
+   Before the reveal: an optional typing box. After: the model, a tick list of the rubric, and LAB.habits (the student's
+   recurring mistakes) as a second tick list. Ticking every rubric line adds to the streak once. */
+function wstate(st){ if(!S.builder[st.id]) S.builder[st.id]={typed:'',revealed:false,ticks:{},habits:{},scored:false}; return S.builder[st.id]; }
+R.write=st=>{
+  const w=wstate(st), hab=st.habits===false?[]:(LAB.habits||[]);
+  const area=`<label for="wtext" style="font-weight:700;font-size:16px">${esc(st.ask||'Write your answer on paper first, the way the exam asks for it. You can also type it here.')}</label><textarea class="wr-area" id="wtext" spellcheck="false" placeholder="Optional: type your answer here">${esc(w.typed)}</textarea>`;
+  if(!w.revealed) return { body:`<div class="card">${area}<div><button class="btn" id="wreveal">Show the model and grade mine<span class="key">Enter</span></button></div></div>`, done:()=>false, gateText:'Write yours first, then show the model' };
+  const row=(arr,on,attr)=>arr.map((r,i)=>`<button class="wr-row ${on[i]?'on':''}" ${attr}="${i}" aria-pressed="${!!on[i]}"><span class="ci" aria-hidden="true">${on[i]?'✓':''}</span><span>${esc(r)}</span></button>`).join('');
+  const got=st.rubric.filter((_,i)=>w.ticks[i]).length;
+  return { body:`<div class="bgrid"><div class="card">${w.typed.trim()?`<h3 style="font-size:16px">Yours</h3>${codeblock(w.typed)}`:'<p style="color:var(--muted)">Compare the model with what you wrote on paper.</p>'}<h3 style="font-size:18px">Grade yours</h3><p style="font-size:15px;color:var(--muted)">Tick each line your answer has. Be as strict as the grader will be.</p><div class="wr-rows">${row(st.rubric,w.ticks,'data-wtick')}</div><div class="wr-score" id="wr-score" aria-live="polite">${got} of ${st.rubric.length}</div>${hab.length?`<h3 style="font-size:16px">Your usual mistakes: tick each one you avoided</h3><div class="wr-rows">${row(hab,w.habits,'data-whabit')}</div>`:''}</div><div class="model rise" id="model"><h3 style="font-size:18px">Model answer</h3>${codeblock(st.model)}${st.note?`<p>${esc(st.note)}</p>`:''}</div></div>`,
+    done:()=>true };
+};
+H.write=(t,st)=>{ const w=wstate(st), d=t.dataset;
+  if(t.id==='wreveal'){ const ta=$('#wtext'); if(ta) w.typed=ta.value; w.revealed=true; S.animate=true; render(); return true; }
+  if(d.wtick!==undefined){ const i=+d.wtick; w.ticks[i]=!w.ticks[i];
+    if(st.rubric.every((_,k)=>w.ticks[k])&&!w.scored){ w.scored=true; bumpStreak(); later(()=>fx('burst',document.getElementById('wr-score'))); }
+    render(); const el=$(`[data-wtick="${i}"]`); if(el) el.focus({preventScroll:true}); return true; }
+  if(d.whabit!==undefined){ const i=+d.whabit; w.habits[i]=!w.habits[i]; render(); const el=$(`[data-whabit="${i}"]`); if(el) el.focus({preventScroll:true}); return true; }
+  return false; };
+
 /* ---------- quiz ---------- */
 function qInit(ids){ S.quiz={order:ids||LV().questions.map(q=>q.id),i:0,ans:{},mode:ids?'review':'all'}; }
 function curQ(){ if(!S.quiz)qInit(); const id=S.quiz.order[S.quiz.i]; return LV().questions.find(q=>q.id===id); }
@@ -1202,17 +1379,17 @@ function renderCheckEnd(){
   const lv=LV(), qs=lv.check, K=kstate(), next=LAB.levels[S.lv+1];
   const sum=K.skippedCheck?'':`<ol class="kcheck-sum">${qs.map(q=>{ const a=K.ans[q.id]||{}, cls=!a.ok?'bad':a.conf==='sure'?'ok':'meh'; return `<li class="${cls}"><span class="ci" aria-hidden="true">${!a.ok?'✕':a.conf==='sure'?'✓':'~'}</span><span>${esc(q.q)} <span class="src">${!a.ok?'missed':a.conf==='sure'?'right, sure':'right, guessed'}</span></span></li>`; }).join('')}</ol>`;
   if(K.result==='pass') return { head:`<div class="task"><span class="src" style="align-self:flex-start">Level ${S.lv+1} · quick check</span><h1>You already know this one</h1><p class="lead">You got every question right and were sure each time, so you can skip this level.</p></div>`,
-    body:`<div class="card rise">${sum}<div class="rulebox"><small>THE RULE TO KEEP</small>${esc(lv.rule)}</div><p style="color:var(--muted)">Skipping marks the level cleared and adds its rule to Rules so far. Its tile stays open if you want it later.</p><div><button class="ghost" id="check-learn">Do the level anyway</button></div></div>`,
+    body:`<div class="card rise">${sum}<div class="rulebox"><small>THE RULE TO KEEP</small>${esc(lv.rule)}</div><p style="color:var(--muted)">Skipping marks the level cleared and adds its rule to Rules so far. Its tile stays open if you want it later.</p><div><button class="ghost" id="check-learn">${lv.read?'Practice it anyway (the reading stays one tap away)':'Do the level anyway'}</button></div></div>`,
     done:()=>true, nextLabel: next?`Skip to Level ${S.lv+2}`:'Skip this level' };
   const missed=qs.filter(q=>!(K.ans[q.id]||{}).ok).length;
-  const lead=K.skippedCheck?'You went straight to the lesson, so the level starts from the idea.':missed?`You missed ${missed} of ${qs.length}, so this level is worth your time.`:'You got them right but guessed at least once, so the level is worth a few minutes.';
+  const lead=K.skippedCheck?(lv.read?'You went straight to the reading, so the level starts from the explanation.':'You went straight to the lesson, so the level starts from the idea.'):missed?`You missed ${missed} of ${qs.length}, so this level is worth your time.`:'You got them right but guessed at least once, so the level is worth a few minutes.';
   return { head:`<div class="task"><span class="src" style="align-self:flex-start">Level ${S.lv+1} · quick check</span><h1>Worth learning first</h1><p class="lead">${lead}</p></div>`,
-    body:sum?`<div class="card rise">${sum}</div>`:'', done:()=>true, nextLabel: lv.learn?'Learn it':'Start the questions' };
+    body:sum?`<div class="card rise">${sum}</div>`:'', done:()=>true, nextLabel: lv.read?'Read it':lv.learn?'Learn it':'Start the questions' };
 }
 function skipLevel(){ const i=S.lv, K=kstate(); K.skipped=true;
   if(!S.cleared.includes(i)){S.cleared.push(i); S.justCleared=i;} if(!S.rules.includes(LV().rule)) S.rules.push(LV().rule);
   if(i<LAB.levels.length-1){ later(()=>fx('burst',document.querySelector('.tile.just'))); go(i+1); }
-  else { S.view=LV().learn?'learn':'step'; S.st=0; render(); } }
+  else { S.view=teachView(S.lv); S.st=0; render(); } }
 
 /* ---------- learn card ---------- */
 function lcount(){ const n=(LV().learn.steps||[]).length; return Math.min(n, S.lstep[S.lv]||1); }
@@ -1224,6 +1401,51 @@ function renderLearn(){
   const lv=LV(), L=lv.learn;
   return { head:`<div class="task"><div class="learn-top"><span class="src">Level ${S.lv+1} · learn first</span><button class="linkbtn" id="skip-learn">Skip to ${isQuiz()?'the quiz':'questions'}</button></div><h1>${fmt(L.title||lv.title)}</h1></div>`,
     body:`<div class="card learn rise">${learnHTML(L,false)}</div>`, done:()=>true, nextLabel:L.go||(isQuiz()?'Start the quiz':'Start the questions') };
+}
+
+/* ---------- read: the explanation-first half of a level (2.0) ----------
+   read:{title, go, idea, short?, sections:[{h, html}], boxes?:{rule, trap, why}, sheet:[lines]}. points on the level
+   (or read.points) says what the topic is worth. With short, the short version shows first and the full one folds below.
+   During the questions the same reading opens beside them on a wide screen, or over them elsewhere, and closing it
+   returns to the same question. */
+const sheetLi=x=>{ const must=/^!!\s*/.test(x); return `<li class="${must?'must':''}">${esc(String(x).replace(/^!!\s*/,''))}</li>`; };
+function readHTML(lv){
+  const R0=lv.read, pts=lv.points||R0.points;
+  const secs=(R0.sections||[]).map((x,i)=>`<section class="rsec"><h2><span class="rn">${i+1}</span><span>${esc(x.h)}</span></h2><div class="rbody">${x.html}</div></section>`).join('');
+  const full=`${R0.idea?`<p class="idea">${esc(R0.idea)}</p>`:''}${secs}${R0.boxes?rtw(R0.boxes):''}`;
+  const body=R0.short?`<div class="short"><small>The short version${pts?' · '+esc(pts):''}</small>${R0.short}</div><details class="full"><summary>The full version</summary><div class="read">${full}</div></details>`:full;
+  const sheet=(R0.sheet||[]).length?`<div class="sheet"><small>FOR YOUR CHEAT SHEET</small><ul>${R0.sheet.map(sheetLi).join('')}</ul></div>`:'';
+  return `<div class="read">${body}${sheet}</div>`;
+}
+function renderRead(){
+  const lv=LV(), R0=lv.read, pts=lv.points||R0.points;
+  return { head:`<div class="task"><div class="learn-top"><span class="src">Level ${S.lv+1} · read first${pts?' · '+esc(pts):''}</span><button class="linkbtn" id="skip-learn">Skip to the questions</button></div><h1>${fmt(R0.title||lv.title)}</h1></div>`,
+    body:`<div class="card rise">${readHTML(lv)}</div>`, done:()=>true, nextLabel:R0.go||'Start practice' };
+}
+const wideRead=()=>!!(window.matchMedia&&matchMedia('(min-width: 1400px)').matches);
+function renderReader(){
+  const lv=LV(), on=!!(S.readOpen&&lv.read&&S.view==='step'&&!isQuiz()&&wideRead());
+  $('#app').classList.toggle('docked',on);
+  $('#reader').innerHTML=on?`<div class="reader-h"><span class="eyebrow" style="color:var(--muted)">The reading · Level ${S.lv+1}</span><button class="ghost" id="reader-close">Close<span class="key">R</span></button></div><h2 style="font-size:24px">${esc((lv.read.title||lv.title).replace(/\*\*/g,''))}</h2>${readHTML(lv)}`:'';
+}
+function toggleRead(){
+  if(!LV().read) return;
+  if(wideRead()){ S.readOpen=!S.readOpen; S.drawer=null; renderDrawer(); renderReader(); persist(); }
+  else { S.drawer=S.drawer==='read'?null:'read'; renderDrawer(); }
+  const b=$('#readbtn'); if(b) b.textContent=(S.readOpen&&wideRead())?'Close the reading':'Open the reading';
+}
+/* ---------- the plan: what to do, in what order, for how long (LAB.plan = {title?, note?, items:[{t, min}]}) ---------- */
+function planList(){ const P=LAB.plan, items=P.items||[], tot=items.reduce((a,x)=>a+(+x.min||0),0);
+  return `<ol class="plan-list">${items.map(x=>`<li><span>${esc(x.t)}</span><span class="min">${x.min?esc(x.min)+' min':''}</span></li>`).join('')}</ol>${tot?`<p style="color:var(--muted)">About ${tot} minutes in all. The tiles on the left jump to any level.</p>`:''}`; }
+function renderPlan(){
+  return { head:`<div class="task"><span class="src" style="align-self:flex-start">${esc(LAB.course)} · ${esc(LAB.quiz)} · the plan</span><h1>${esc(LAB.plan.title||'Your plan')}</h1>${LAB.plan.note?`<p class="lead">${esc(LAB.plan.note)}</p>`:''}</div>`,
+    body:`<div class="card rise">${planList()}</div>`, done:()=>true, nextLabel:'Start level 1' };
+}
+/* ---------- ask about this: copies the screen, with the student's answer, as a question for a chat ---------- */
+function askText(){
+  const w=$('#work'); w.classList.add('asking'); const txt=w.innerText.replace(/\n{3,}/g,'\n\n').trim(); w.classList.remove('asking');
+  const lv=LV();
+  return `I'm studying for ${LAB.course} ${LAB.quiz} with a study page, on Level ${S.lv+1}: ${lv.title}. This is the screen I'm on, including my answer if I gave one:\n\n${txt.slice(0,3000)}\n\nExplain in plain language what it is asking and the idea behind it. If I got it wrong, tell me what my answer missed.`;
 }
 
 /* ---------- cleared card ---------- */
@@ -1239,20 +1461,23 @@ let cur=null;
 function render(){
   renderRail();
   let v;
-  if(S.view==='check'&&hasCheck(S.lv)) v=renderCheck();
+  if(S.view==='plan'&&LAB.plan) v=renderPlan();
+  else if(S.view==='check'&&hasCheck(S.lv)) v=renderCheck();
+  else if(S.view==='read'&&LV().read) v=renderRead();
   else if(S.view==='learn'&&LV().learn) v=renderLearn();
   else if(isQuiz()) v=renderQuiz();
   else if(S.view==='cleared') v=renderCleared();
   else { const st=STEP(); v=R[st.type](st);
     const how=st.how&&st.how.length?`<div class="howrow" role="note"><span class="how-l">${st.how.length===1?'Nudge:':'How to:'}</span>${st.how.length===1?`<span>${esc(st.how[0])}</span>`:st.how.map(h=>`<span class="hchip">${esc(h)}</span>`).join('<span class="harr" aria-hidden="true">→</span>')}</div>`:'';
-    v.head=`<div class="task"><h1>${fmt(st.title)} ${srcTag(st.src)}</h1>${st.lead?`<p class="lead">${esc(st.lead)}</p>`:''}${LV().learn?`<button class="linkbtn idea-again" data-drawer="learn">Show me the idea again</button>`:''}</div>${ctxOf(st)?`<div class="context">${ctxOf(st)}</div>`:''}${how}`; v.hint=st.hint; }
+    v.head=`<div class="task"><h1>${fmt(st.title)} ${srcTag(st.src)}</h1>${st.lead?`<p class="lead">${esc(st.lead)}</p>`:''}${LV().read?`<button class="ghost read-btn" id="readbtn" aria-keyshortcuts="R">${S.readOpen&&wideRead()?'Close the reading':'Open the reading'}</button>`:LV().learn?`<button class="linkbtn idea-again" data-drawer="learn">Show me the idea again</button>`:''}</div>${ctxOf(st)?`<div class="context">${ctxOf(st)}</div>`:''}${how}`; v.hint=st.hint; }
   cur=v;
   const ok=v.done();
   let canBack;
-  if(S.view==='check') canBack=S.lv>0;
-  else if(S.view==='learn') canBack=S.lv>0||!!(hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result);
+  if(S.view==='plan') canBack=false;
+  else if(S.view==='check') canBack=S.lv>0||!!(S.lv===0&&LAB.plan);
+  else if(S.view==='learn'||S.view==='read') canBack=S.lv>0||!!(hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result)||!!(S.lv===0&&LAB.plan);
   else if(isQuiz()) canBack=false;
-  else canBack=!(S.lv===0&&S.st===0&&S.view==='step'&&!LV().learn);
+  else canBack=!(S.lv===0&&S.st===0&&S.view==='step'&&!hasTeach(S.lv));
   $('#work').innerHTML=`${statusRow()}${LAB.notice?`<div class="notice" role="note"><b>Not checked against your course materials.</b> ${esc(LAB.notice)}</div>`:''}${v.head||''}${v.body}
     <div class="actions">
       ${canBack?`<button class="ghost" id="back" aria-label="Back">←<span class="lbl-long"> Back</span></button>`:'<span></span>'}
@@ -1260,22 +1485,24 @@ function render(){
       <div class="actions-r">${v.hint?`<button class="ghost" id="hintbtn" aria-expanded="${S.hint}">${S.hint?'Hide hint':'Hint'}<span class="key">H</span></button>`:''}${v.last?'':`<button class="btn" id="next" ${ok?'':'disabled'}>${esc(v.nextLabel||'Next step')} →<span class="key">Enter</span></button>`}</div>
     </div>`;
   $('#work').classList.toggle('still',!S.animate);
+  renderReader();
   renderDrawer();
   const run=S.after.splice(0); if(run.length) requestAnimationFrame(()=>run.forEach(f=>{try{f()}catch(e){}}));
   S.gain=false; S.animate=false; S.milestone=0; S.justCleared=-1;
   persist();
 }
 function pulse(id){ if(!id)return; const el=document.querySelector(`[data-m="${id}"]`); if(!el)return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
-function go(i){ S.animate=true; S.lv=i; S.st=0; S.view=entryView(i); S.hint=false; S.resumed=false; if(LAB.levels[i].type==='quiz'&&(!S.quiz||S.quiz.i>=S.quiz.order.length)) qInit(); render(); scrollTop(); }
+function go(i){ S.animate=true; S.planSeen=true; S.lv=i; S.st=0; S.view=entryView(i); S.hint=false; S.resumed=false; if(LAB.levels[i].type==='quiz'&&(!S.quiz||S.quiz.i>=S.quiz.order.length)) qInit(); render(); scrollTop(); }
 function scrollTop(){ try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)} }
 function next(){
   if(!cur||!cur.done())return;
   S.hint=false; S.resumed=false; S.animate=true;
+  if(S.view==='plan'){ S.planSeen=true; S.view=entryView(0); render(); scrollTop(); return; }
   if(S.view==='check'&&hasCheck(S.lv)){ const K=kstate(), qs=LV().check;
     if(K.i<qs.length){ K.i++; if(K.i>=qs.length) K.result=kPassed(K,qs)?'pass':'learn'; render(); scrollTop(); return; }
     if(K.result==='pass'){ skipLevel(); scrollTop(); return; }
-    S.view=LV().learn?'learn':'step'; S.st=0; render(); scrollTop(); return; }
-  if(S.view==='learn'){ S.learned[S.lv]=true; S.view='step'; S.st=0; if(isQuiz()&&(!S.quiz||S.quiz.i>=S.quiz.order.length))qInit(); render(); scrollTop(); return; }
+    S.view=teachView(S.lv); S.st=0; render(); scrollTop(); return; }
+  if(S.view==='learn'||S.view==='read'){ S.learned[S.lv]=true; S.view='step'; S.st=0; if(isQuiz()&&(!S.quiz||S.quiz.i>=S.quiz.order.length))qInit(); render(); scrollTop(); return; }
   if(isQuiz()){ S.quiz.i++; if(S.quiz.i>=S.quiz.order.length){ if(!S.cleared.includes(S.lv)){S.cleared.push(S.lv);S.justCleared=S.lv;} const Z=S.quiz, right=Z.order.filter(id=>Z.ans[id]&&Z.ans[id].ok).length, n=Z.order.length;
       later(()=>{ const el=document.getElementById('score'); if(el&&fxOK()){ const t0=performance.now(); (function f(t){ const k=Math.min(1,(t-t0)/700); el.textContent=Math.round(right*k); if(k<1)requestAnimationFrame(f); })(t0); } if(right===n)fx('cannons'); else if(right/n>=.8)fx('rain'); }); }
     render(); scrollTop(); return; }
@@ -1286,10 +1513,10 @@ function next(){
 }
 function back(){ S.hint=false; S.animate=true;
   if(S.view==='cleared'){S.view='step';S.st=LV().steps.length-1;}
-  else if(S.view==='learn'&&hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result) S.view='check';
-  else if(S.view==='learn'||S.view==='check'){ if(S.lv>0){S.lv--; S.view='step'; S.st=(LV().steps||[0]).length-1;} }
+  else if((S.view==='learn'||S.view==='read')&&hasCheck(S.lv)&&S.checks[S.lv]&&S.checks[S.lv].result) S.view='check';
+  else if(S.view==='learn'||S.view==='read'||S.view==='check'){ if(S.lv>0){S.lv--; S.view='step'; S.st=(LV().steps||[0]).length-1;} else if(LAB.plan) S.view='plan'; }
   else if(S.st>0)S.st--;
-  else if(LV().learn) S.view='learn';
+  else if(hasTeach(S.lv)) S.view=teachView(S.lv);
   else if(S.lv>0){S.lv--; S.view='step'; S.st=(LV().steps||[0]).length-1;}
   render(); }
 
@@ -1298,10 +1525,15 @@ function renderDrawer(){
   const root=$('#drawer-root');
   if(!S.drawer){root.innerHTML='';return;}
   let body='';
-  if(S.drawer==='learn'&&LV().learn) body=`<h2 style="font-size:24px">${esc(LV().learn.title||LV().title)}</h2><div class="learn">${learnHTML(LV().learn,true)}</div>`;
+  if(S.drawer==='read'&&LV().read) body=`<h2 style="font-size:24px">${esc((LV().read.title||LV().title).replace(/\*\*/g,''))}</h2>${readHTML(LV())}`;
+  else if(S.drawer==='plan'&&LAB.plan) body=`<h2 style="font-size:24px">${esc(LAB.plan.title||'Your plan')}</h2>${LAB.plan.note?`<p>${esc(LAB.plan.note)}</p>`:''}${planList()}`;
+  else if(S.drawer==='sheet') body=`<h2 style="font-size:24px">Cheat sheet lines</h2><p style="font-size:15px;color:var(--muted)">Every level's lines in one list, to copy onto your own sheet. Lines marked !! are the ones not to leave off.</p><div class="sheet">${LAB.levels.map((l,i)=>{ const xs=SHEET.filter(y=>y.i===i); return xs.length?`<div class="lvh">Level ${i+1} · ${esc(l.short||l.title)}</div><ul>${xs.map(y=>sheetLi(y.x)).join('')}</ul>`:''; }).join('')}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="sheetcopy">Copy all the lines</button><span id="sheet-msg" style="font-size:14px;color:var(--muted)"></span></div>`;
+  else if(S.drawer==='ask') body=`<h2 style="font-size:24px">Ask about this screen</h2><p style="font-size:15px;color:var(--muted)">Copying didn't work here, so select the text below and copy it, then paste it into a chat.</p><textarea class="wr-area" readonly style="min-height:260px">${esc(S.askText||'')}</textarea>`;
+  else if(S.drawer==='learn'&&LV().learn) body=`<h2 style="font-size:24px">${esc(LV().learn.title||LV().title)}</h2><div class="learn">${learnHTML(LV().learn,true)}</div>`;
   else if(S.drawer==='rules') body=`<h2 style="font-size:24px">Rules so far</h2>${S.rules.length?`<ol>${S.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:'<p style="color:var(--muted)">Each level you clear adds its rule here.</p>'}`;
   else { const qs=LAB.levels.find(l=>l.type==='quiz').questions.filter(q=>S.missed[q.id]||S.guessed[q.id]); body=`<h2 style="font-size:24px">Review pile</h2>${qs.length?`<div class="misslist">${qs.map(q=>`<div class="miss"><span>${esc(q.q)} <span class="src">${S.missed[q.id]?'missed':'guessed'}</span></span><button class="linkbtn" data-go="${q.lv}">Level ${q.lv+1}</button></div>`).join('')}</div>`:'<p style="color:var(--muted)">Quiz questions you miss or guess land here.</p>'}`; }
-  root.innerHTML=`<div class="drawer-bg" data-close="1"></div><div class="drawer" role="dialog" aria-modal="true" aria-label="${S.drawer==='rules'?'Rules so far':S.drawer==='learn'?'The idea again':'Review pile'}"><div class="drawer-h"><span class="eyebrow" style="color:var(--muted)">${esc(LAB.course)} · ${esc(LAB.quiz)}</span><button class="ghost" data-close="1" id="drawer-close">Close</button></div>${body}</div>`;
+  const label={rules:'Rules so far',learn:'The idea again',read:'The reading',plan:'The plan',sheet:'Cheat sheet lines',ask:'Ask about this screen'}[S.drawer]||'Review pile';
+  root.innerHTML=`<div class="drawer-bg" data-close="1"></div><div class="drawer${S.drawer==='read'||S.drawer==='sheet'?' wide':''}" role="dialog" aria-modal="true" aria-label="${label}"><div class="drawer-h"><span class="eyebrow" style="color:var(--muted)">${esc(LAB.course)} · ${esc(LAB.quiz)}</span><button class="ghost" data-close="1" id="drawer-close">Close</button></div>${body}</div>`;
   const c=$('#drawer-close'); if(c)c.focus();
 }
 
@@ -1312,16 +1544,20 @@ document.addEventListener('click',e=>{
   if(t.dataset.drawer){S.drawer=t.dataset.drawer;renderDrawer();return;}
   if(t.dataset.go!==undefined){S.drawer=null;go(+t.dataset.go);return;}
   if(t.id==='next')return next();
+  if(t.id==='readbtn'||t.id==='reader-close'){ toggleRead(); return; }
+  if(t.id==='askthis'){ const txt=askText(); const ok=()=>{ t.textContent='Copied: paste it into a chat'; setTimeout(()=>{ if(document.body.contains(t)) t.textContent='Ask about this'; },2500); }; const no=()=>{ S.askText=txt; S.drawer='ask'; renderDrawer(); }; try{ navigator.clipboard.writeText(txt).then(ok,no); }catch(err){ no(); } return; }
+  if(t.id==='sheetcopy'){ const txt=LAB.levels.map((l,i)=>{ const xs=SHEET.filter(y=>y.i===i); return xs.length?`Level ${i+1}: ${l.title}\n`+xs.map(y=>'- '+y.x).join('\n'):''; }).filter(Boolean).join('\n\n'); const m=$('#sheet-msg'); try{ navigator.clipboard.writeText(txt).then(()=>{ if(m) m.textContent='Copied.'; },()=>{ if(m) m.textContent='Copying is blocked here; select the lines above instead.'; }); }catch(err){ if(m) m.textContent='Copying is blocked here; select the lines above instead.'; } return; }
   if(t.id==='skip-learn'){ return next(); }
   if(t.id==='lstep'){ const L=LV().learn, n=L.steps.length, k=lcount(); if(k<n){ S.lstep[S.lv]=k+1; const ol=document.querySelector('#work .lsteps'); const li=document.createElement('li'); li.className='rise'; li.textContent=L.steps[k]; ol.appendChild(li); if(k+1>=n) t.remove(); else t.textContent=`Next step (${k+2} of ${n})`; } return; }
   if(t.id==='back')return back();
   if(t.id==='hintbtn'){S.hint=!S.hint;render();return;}
   if(t.id==='kiv-toggle'){S.kiv=!S.kiv;renderRail();persist();const k=$('#kiv-toggle');if(k)k.focus();return;}
   if(t.id==='fx-toggle'){S.fx=(S.fx===false);renderRail();persist();if(S.fx)fx('burst',t);return;}
-  if(t.id==='startover'){ if(!S.resetArm){S.resetArm=true;render();return;} try{localStorage.removeItem(KEY)}catch(e){} Object.assign(S,{lv:0,st:0,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,checks:{},picks:{},resumed:false,resetArm:false}); S.view=entryView(0); render(); return; }
+  if(t.id==='startover'){ if(!S.resetArm){S.resetArm=true;render();return;} try{localStorage.removeItem(KEY)}catch(e){} Object.assign(S,{lv:0,st:0,learned:{},cleared:[],streak:0,rules:[],missed:{},guessed:{},sortDone:{},builder:{},quiz:null,checks:{},picks:{},resumed:false,resetArm:false,planSeen:false,readOpen:false}); S.view=entryView(0); render(); return; }
   if(S.view==='check'&&hasCheck(S.lv)){ const K=kstate();
-    if(t.id==='skip-check'){ K.skippedCheck=true; K.result='learn'; K.i=LV().check.length; S.view=LV().learn?'learn':'step'; S.st=0; S.animate=true; render(); scrollTop(); return; }
-    if(t.id==='check-learn'){ S.view=LV().learn?'learn':'step'; S.st=0; S.animate=true; render(); scrollTop(); return; }
+    if(t.id==='skip-check'){ K.skippedCheck=true; K.result='learn'; K.i=LV().check.length; S.view=teachView(S.lv); S.st=0; S.animate=true; render(); scrollTop(); return; }
+    if(t.id==='check-learn'){ /* a passed check that practices anyway: a 2.0 level goes straight to the questions, reading folded one tap away */
+      if(LV().read){ S.learned[S.lv]=true; S.view='step'; } else S.view=teachView(S.lv); S.st=0; S.animate=true; render(); scrollTop(); return; }
     const q=LV().check[K.i]; if(!q) return; const a=K.ans[q.id]=K.ans[q.id]||{};
     if(t.dataset.kopt!==undefined&&!a.conf){ a.pick=+t.dataset.kopt; S.animate=true; render(); const s=$('#conf-sure'); if(s)s.focus(); return; }
     if((t.id==='conf-sure'||t.id==='conf-guess')&&a.pick!==undefined&&!a.conf){ a.conf=t.id==='conf-sure'?'sure':'guess'; a.ok=a.pick===q.a;
@@ -1345,20 +1581,25 @@ document.addEventListener('click',e=>{
       S.animate=true; render(); return; }
   }
 });
+/* the write step's typing box keeps what was typed without re-rendering on every key */
+document.addEventListener('input',e=>{ if(e.target.id!=='wtext') return; const st=STEP(); if(st&&st.type==='write'){ wstate(st).typed=e.target.value; persist(); } });
+window.addEventListener('resize',()=>{ if(S.readOpen) renderReader(); });
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea,select'))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'&&S.drawer){S.drawer=null;renderDrawer();return;}
+  if(e.key==='Escape'&&S.readOpen&&wideRead()){toggleRead();return;}
   if(S.drawer)return;
   const k=e.key.toLowerCase();
-  if(/^[1-9]$/.test(k)){ const b=document.querySelector(`[data-opt="${+k-1}"],[data-qopt="${+k-1}"],[data-kopt="${+k-1}"]`); if(b&&!b.disabled){e.preventDefault();b.click();} return; }
-  if(k==='enter'&&!(e.target.closest&&e.target.closest('button'))){ const c=$('#check'); const nx=$('#next'); if(nx&&!nx.disabled){e.preventDefault();nx.click();} else if(c){e.preventDefault();c.click();} return; }
+  if(/^[1-9]$/.test(k)){ const b=document.querySelector(`[data-opt="${+k-1}"],[data-qopt="${+k-1}"],[data-kopt="${+k-1}"],[data-topt="${+k-1}"]`); if(b&&!b.disabled){e.preventDefault();b.click();} return; }
+  if(k==='r'&&S.view==='step'&&LV().read){ e.preventDefault(); toggleRead(); return; }
+  if(k==='enter'&&!(e.target.closest&&e.target.closest('button'))){ const c=$('#check')||$('#wreveal')||$('#tnext:not([disabled])'); const nx=$('#next'); if(nx&&!nx.disabled){e.preventDefault();nx.click();} else if(c){e.preventDefault();c.click();} return; }
   if(k==='h'){ const h=$('#hintbtn'); if(h){e.preventDefault();h.click();} return; }
   if(k==='s'){ const b=$('#conf-sure'); if(b){e.preventDefault();b.click();} return; }
   if(k==='g'){ const b=$('#conf-guess'); if(b){e.preventDefault();b.click();} return; }
 });
 
-window.LAB=LAB; window.__lab={engine:ENGINE,S,go,render,next,fx,fxOK,entryView,skip(){cur={done:()=>true};next();}}; /* skip: used by the quality gate only */
+window.LAB=LAB; window.__lab={engine:ENGINE,S,go,render,next,fx,fxOK,entryView,toggleRead,askText,skip(){cur={done:()=>true};next();}}; /* skip: used by the quality gate only */
 if(isQuiz()&&!S.quiz) qInit();
 render();
 })();

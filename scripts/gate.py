@@ -41,7 +41,7 @@ def warn(m): WARN.append(m)
 def strip(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'</?[A-Za-z!][^>]*>', ' ', h or ''))).strip()   # only real tags, so a raw '5 < 6' survives
 
 # step types the engine can render; every graded one needs a walker branch below and answer-key lines
-GRADED = ('choice', 'sort', 'builder', 'clause', 'grid', 'ces')
+GRADED = ('choice', 'sort', 'builder', 'clause', 'grid', 'ces', 'trace', 'write')   # trace = guided step-through, write = write on paper then self-grade (2.0)
 KNOWN = GRADED + ('info', 'sandbox')   # sandbox = the playground: free play, not graded
 
 GENERIC_HINT = re.compile(r'\b(reread|re-read|look above|the diagram above|think again|try again)\b', re.I)
@@ -85,6 +85,23 @@ def walk(page, tag, shots):
         if not next_enabled(): fail(f'[{tag}] {where}: cannot start from the Learn card')
         click_next()
         if S()['view'] != 'step': fail(f'[{tag}] {where}: Start did not open the first question')
+    def read_view(where, shoot):
+        lvd = page.evaluate('window.LAB.levels[window.__lab.S.lv]')
+        R0 = lvd.get('read') or {}
+        if S()['view'] != 'read': fail(f'[{tag}] {where}: level opens without its reading'); return
+        overflow(where + ' read'); leak(where + ' read'); clipped(where + ' read'); textcontrast(where + ' read')
+        if R0.get('short'):
+            if not page.query_selector('#work .short'): fail(f'[{tag}] {where}: read.short is set but the short version is not shown first')
+            if not page.query_selector('#work details.full'): fail(f'[{tag}] {where}: the full version is not folded below the short one')
+            else: page.click('#work details.full > summary'); page.wait_for_timeout(30)
+        got = len(page.query_selector_all('#work .rsec'))
+        if got != len(R0.get('sections') or []): fail(f'[{tag}] {where}: shows {got} of {len(R0.get("sections") or [])} reading sections')
+        if len(page.query_selector_all('#work .sheet li')) != len(R0.get('sheet') or []): fail(f'[{tag}] {where}: the cheat sheet lines on the reading do not match read.sheet')
+        if not page.query_selector('#skip-learn'): fail(f'[{tag}] {where}: the reading has no skip to the questions')
+        if shoot and shots is not None: page.wait_for_timeout(400); page.screenshot(path=str(out / f'{tag}-read.png'))
+        if not next_enabled(): fail(f'[{tag}] {where}: cannot start practice from the reading')
+        click_next()
+        if S()['view'] != 'step': fail(f'[{tag}] {where}: Start practice did not open the first question')
     def textcontrast(where):
         # text inside the dark panel or a dark context box must read against its own nearest background
         bad = page.evaluate('''()=>{
@@ -119,7 +136,18 @@ def walk(page, tag, shots):
             page.evaluate('window.__lab.skip()'); page.wait_for_timeout(40); return
         page.click('#next'); page.wait_for_timeout(40)
 
+    if lab.get('plan'):
+        if S()['view'] != 'plan': fail(f'[{tag}] LAB.plan is set but the page does not open on the plan')
+        else:
+            overflow('plan'); leak('plan')
+            n_items = len(page.query_selector_all('#work .plan-list li'))
+            if n_items != len(lab['plan'].get('items') or []): fail(f'[{tag}] the plan shows {n_items} of {len(lab["plan"].get("items") or [])} items')
+            if shots is not None: page.wait_for_timeout(300); page.screenshot(path=str(out / f'{tag}-plan.png'))
+            click_next()
+            if S()['view'] == 'plan': fail(f'[{tag}] Start level 1 does not leave the plan')
     first_check = next((i for i, l in enumerate(lab['levels']) if l.get('type') != 'quiz' and l.get('check')), None)
+    first_read = next((i for i, l in enumerate(lab['levels']) if l.get('read')), None)
+    asked = False
     def check_flow(li, lv, mode):
         # mode 'miss': a wrong answer, then the Learn card. mode 'guess': all right but the last one guessed, which must not pass.
         # mode 'pass': right and sure on all, then "Do the level anyway".
@@ -154,15 +182,18 @@ def walk(page, tag, shots):
             if lv['rule'] not in page.inner_text('#work'): fail(f'[{tag}] {where}: the skip screen does not show the level\'s rule')
             if shots is not None and not (out / f'{tag}-check-pass.png').exists(): page.wait_for_timeout(300); page.screenshot(path=str(out / f'{tag}-check-pass.png'))
             if not page.query_selector('#check-learn'): fail(f'[{tag}] {where}: a passed check has no "Do the level anyway"'); page.evaluate('window.__lab.S.view = window.LAB.levels[window.__lab.S.lv].learn ? "learn" : "step"; window.__lab.render()')
-            else: page.click('#check-learn'); page.wait_for_timeout(40)
+            else:
+                page.click('#check-learn'); page.wait_for_timeout(40)
+                if lv.get('read') and S()['view'] != 'step': fail(f'[{tag}] {where}: "practice it anyway" on a level with a reading should open the questions, with the reading one tap away')
         else:
             if page.query_selector('#check-learn'): fail(f'[{tag}] {where}: a missed check offers the skip')
             click_next()
-            if lv.get('learn'):
-                if S()['view'] != 'learn': fail(f'[{tag}] {where}: after a missed check, Next does not open the Learn card')
+            teach = 'read' if lv.get('read') else 'learn' if lv.get('learn') else None
+            if teach:
+                if S()['view'] != teach: fail(f'[{tag}] {where}: after a missed check, Next does not open the {"reading" if teach == "read" else "Learn card"}')
                 elif page.query_selector('#back'):
                     page.click('#back'); page.wait_for_timeout(30)
-                    if S()['view'] != 'check': fail(f'[{tag}] {where}: Back from the Learn card does not return to the check result')
+                    if S()['view'] != 'check': fail(f'[{tag}] {where}: Back from the {"reading" if teach == "read" else "Learn card"} does not return to the check result')
                     click_next()
         if li in S()['cleared']: fail(f'[{tag}] {where}: the level was marked cleared without being skipped or finished')
         return True
@@ -174,12 +205,16 @@ def walk(page, tag, shots):
         if lv.get('check'):
             check_flow(li, lv, ('miss', 'pass', 'guess')[li % 3])
         elif S()['view'] == 'check': fail(f'[{tag}] L{li+1}: opens on a quick check but has no check questions')
-        if lv.get('learn'):
-            learn_view(f'L{li+1}', li == 3)
-            # Back from the first question returns to the Learn card
+        teach = 'read' if lv.get('read') else 'learn' if lv.get('learn') else None
+        if teach == 'read' and S()['view'] == 'step' and lv.get('check') and ('miss', 'pass', 'guess')[li % 3] == 'pass':
+            pass   # passed the check and chose to practice: the reading stays folded behind its button
+        elif teach:
+            if teach == 'read': read_view(f'L{li+1}', li == first_read)
+            else: learn_view(f'L{li+1}', li == 3)
+            # Back from the first question returns to the teaching view
             page.click('#back'); page.wait_for_timeout(30)
-            if S()['view'] != 'learn':
-                fail(f'[{tag}] L{li+1}: Back from the first question does not return to the Learn card')
+            if S()['view'] != teach:
+                fail(f'[{tag}] L{li+1}: Back from the first question does not return to the {"reading" if teach == "read" else "Learn card"}')
                 page.evaluate(f'window.__lab.go({li}); window.__lab.S.view="step"; window.__lab.S.st=0; window.__lab.render()'); page.wait_for_timeout(30)
             else:
                 click_next()
@@ -190,7 +225,30 @@ def walk(page, tag, shots):
             if cur['lv'] != li or cur['st'] != si:
                 fail(f'[{tag}] navigation off at {where}: at L{cur["lv"]+1}.{cur["st"]+1}')
             overflow(where); leak(where); overlap(where); clipped(where); textcontrast(where)
-            if lv.get('learn') and not idea_checked:
+            if lv.get('read') and not idea_checked:
+                idea_checked = True
+                b = page.query_selector('#readbtn')
+                if not b: fail(f'[{tag}] {where}: no "Open the reading" button beside the question')
+                else:
+                    before = (S()['lv'], S()['st'])
+                    b.click(); page.wait_for_timeout(40)
+                    n_sec = len(page.query_selector_all('.drawer .rsec, #reader .rsec'))
+                    if n_sec != len(lv['read'].get('sections') or []): fail(f'[{tag}] {where}: the reading beside the question shows {n_sec} of {len(lv["read"].get("sections") or [])} sections')
+                    overflow(where + ' reading open'); leak(where + ' reading open'); textcontrast(where + ' reading open')
+                    if shots is not None and li == first_read: page.wait_for_timeout(300); page.screenshot(path=str(out / f'{tag}-reading-open.png'))
+                    page.keyboard.press('Escape'); page.wait_for_timeout(30)
+                    if page.query_selector('.drawer'): fail(f'[{tag}] {where}: Escape does not close the reading')
+                    if (S()['lv'], S()['st']) != before: fail(f'[{tag}] {where}: closing the reading did not return to the same question')
+            if not asked and st['type'] in GRADED:
+                asked = True
+                b = page.query_selector('#askthis')
+                if not b: fail(f'[{tag}] {where}: no "Ask about this" button on a question')
+                else:
+                    txt = page.evaluate('window.__lab.askText()')
+                    title = strip(st.get('title', '').replace('**', ''))
+                    if title[:30] not in txt: fail(f'[{tag}] {where}: "Ask about this" does not include the question ({title[:30]!r})')
+                    if 'Review pile' in txt or 'Streak' in txt: fail(f'[{tag}] {where}: "Ask about this" copies the page chrome (streak, review pile) along with the question')
+            if lv.get('learn') and not lv.get('read') and not idea_checked:
                 idea_checked = True
                 b = page.query_selector('[data-drawer="learn"]')
                 if not b: fail(f'[{tag}] {where}: no "Show me the idea again" button')
@@ -344,6 +402,56 @@ def walk(page, tag, shots):
                     fail(f'[{tag}] {where}: Next disabled after a correct answer'); page.evaluate('window.__lab.skip()'); page.wait_for_timeout(30); continue
                 page.click('#check'); page.wait_for_timeout(20)
                 if S()['streak'] != s0 + 1: fail(f'[{tag}] {where}: streak counted the same answer twice')
+            elif t == 'trace':
+                s0 = S()['streak']; frames = st['frames']; right = 0
+                if next_enabled() and len(frames) > 1: fail(f'[{tag}] {where}: Next enabled before stepping through')
+                for fi, f in enumerate(frames):
+                    w = f'{where} change {fi+1}'
+                    q = f.get('ask')
+                    if q:
+                        nb = page.query_selector('#tnext')
+                        if nb and nb.is_enabled(): fail(f'[{tag}] {w}: Next change is open before the prediction')
+                        if page.query_selector('#trace .tr-say'): fail(f'[{tag}] {w}: the change is shown before the prediction')
+                        pick = (q['a'] + 1) % len(q['o']) if fi % 2 == 0 else q['a']
+                        page.click(f'[data-topt="{pick}"]'); page.wait_for_timeout(40)
+                        v = page.get_attribute('#trace [data-verdict]', 'data-verdict')
+                        if v != ('ok' if pick == q['a'] else 'bad'): fail(f'[{tag}] {w}: prediction verdict {v}, expected {"ok" if pick == q["a"] else "bad"}')
+                        right += pick == q['a']
+                        if shots and st['id'] in shots and not (out / f'{tag}-{st["id"]}-predict.png').exists(): page.wait_for_timeout(300); page.screenshot(path=str(out / f'{tag}-{st["id"]}-predict.png'))
+                    if f.get('say') and not page.query_selector('#trace .tr-say'): fail(f'[{tag}] {w}: no sentence saying what changed')
+                    overflow(w); leak(w); textcontrast(w)
+                    if fi == 0: phone_checks(w)
+                    if fi < len(frames) - 1:
+                        if not page.query_selector('#tnext'): fail(f'[{tag}] {w}: no Next change button'); break
+                        page.click('#tnext'); page.wait_for_timeout(30)
+                        if S()['builder'][st['id']]['k'] != fi + 1: fail(f'[{tag}] {w}: Next change did not move on one change')
+                if S()['streak'] != s0 + right: fail(f'[{tag}] {where}: streak {S()["streak"]}, expected {s0 + right} (right predictions add one; wrong ones never reset it)')
+                if not next_enabled(): fail(f'[{tag}] {where}: Next still disabled at the end of the step-through')
+                if len(frames) > 1:
+                    page.click('#tprev'); page.wait_for_timeout(20); page.click('#tnext'); page.wait_for_timeout(20)
+                    if not next_enabled(): fail(f'[{tag}] {where}: stepping back and forward again lost the answers')
+            elif t == 'write':
+                s0 = S()['streak']
+                if next_enabled(): fail(f'[{tag}] {where}: Next enabled before the model is shown')
+                if page.query_selector('#model'): fail(f'[{tag}] {where}: model answer visible before the student writes')
+                if not page.query_selector('#wtext'): fail(f'[{tag}] {where}: no box to type an answer into')
+                else: page.fill('#wtext', 'my answer for the gate')
+                page.click('#wreveal'); page.wait_for_timeout(40)
+                if not page.query_selector('#model'): fail(f'[{tag}] {where}: the model answer does not show after the reveal')
+                if 'my answer for the gate' not in page.inner_text('#work'): fail(f'[{tag}] {where}: the typed answer is not shown beside the model')
+                if not next_enabled(): fail(f'[{tag}] {where}: Next disabled after the reveal')
+                n_r = len(st['rubric'])
+                for ri in range(n_r): page.click(f'[data-wtick="{ri}"]'); page.wait_for_timeout(10)
+                sc = page.inner_text('#wr-score') if page.query_selector('#wr-score') else ''
+                if sc.strip() != f'{n_r} of {n_r}': fail(f'[{tag}] {where}: score shows {sc!r} after ticking every line')
+                if S()['streak'] != s0 + 1: fail(f'[{tag}] {where}: ticking every line did not add one to the streak')
+                page.click('[data-wtick="0"]'); page.click('[data-wtick="0"]'); page.wait_for_timeout(20)
+                if S()['streak'] != s0 + 1: fail(f'[{tag}] {where}: streak counted the same answer twice')
+                if page.query_selector('[data-whabit="0"]'):
+                    page.click('[data-whabit="0"]'); page.wait_for_timeout(15)
+                    if not page.query_selector('[data-whabit="0"].on'): fail(f'[{tag}] {where}: a habit line does not tick')
+                overflow(where); leak(where); textcontrast(where + ' model')
+                if shots and st['id'] in shots: page.wait_for_timeout(300); page.screenshot(path=str(out / f'{tag}-{st["id"]}-graded.png'))
             elif t == 'info':
                 if not next_enabled(): fail(f'[{tag}] {where}: info step gated')
             else:
@@ -404,6 +512,17 @@ def walk(page, tag, shots):
     n_rules = len(page.query_selector_all('.drawer li'))
     if n_rules != len(lab['levels']) - 1: fail(f'[{tag}] Rules so far shows {n_rules} rules')
     page.keyboard.press('Escape')
+    n_sheet = sum(len((l.get('read') or {}).get('sheet') or l.get('sheet') or []) for l in lab['levels'])
+    if n_sheet:
+        b = page.query_selector('[data-drawer="sheet"]')
+        if not b or not b.is_visible(): fail(f'[{tag}] the cheat sheet lines are unreachable')
+        else:
+            b.click(); page.wait_for_timeout(30)
+            got = len(page.query_selector_all('.drawer .sheet li'))
+            if got != n_sheet: fail(f'[{tag}] the cheat sheet drawer shows {got} of {n_sheet} lines')
+            overflow('sheet drawer'); textcontrast('sheet drawer')
+            if shots is not None: page.wait_for_timeout(200); page.screenshot(path=str(out / f'{tag}-sheet.png'))
+            page.keyboard.press('Escape')
     # resume
     page.reload(); page.wait_for_timeout(100)
     if not page.query_selector('#resume'): fail(f'[{tag}] no "picked up where you left off" after reload')
@@ -429,7 +548,7 @@ def shot_plan(labdata):
     steps = [s for l in labdata['levels'] for s in l.get('steps', [])]
     ch = next((s for s in steps if s['type'] == 'choice' and any(o['verdict'] == 'bad' for o in s['options']) and any('result' in o for o in s['options'])), None) or next((s for s in steps if s['type'] == 'choice'), None)
     if ch: shots[ch['id']] = next(i for i, o in enumerate(ch['options']) if o['verdict'] == 'bad') if any(o['verdict'] == 'bad' for o in ch['options']) else 0
-    for ty in ('builder', 'clause', 'grid', 'ces', 'sandbox'):
+    for ty in ('builder', 'clause', 'grid', 'ces', 'sandbox', 'trace', 'write'):
         x = next((s for s in steps if s['type'] == ty), None)
         if x: shots[x['id']] = 0
     return shots
@@ -500,7 +619,7 @@ def browser_job(job, wrapped_path, out_dir, labdata):
                         if not pg.query_selector('#skip-check'): fail(f'[quick check] L{l2+1}: no link to skip the check')
                         else:
                             pg.click('#skip-check'); pg.wait_for_timeout(40)
-                            want = 'learn' if labdata['levels'][l2].get('learn') else 'step'
+                            want = 'read' if labdata['levels'][l2].get('read') else 'learn' if labdata['levels'][l2].get('learn') else 'step'
                             if pg.evaluate('window.__lab.S.view') != want: fail(f'[quick check] L{l2+1}: skipping the check does not open the lesson')
                             if pg.evaluate('window.__lab.S.cleared').count(l2): fail(f'[quick check] L{l2+1}: skipping the check marked the level cleared')
                     pg.evaluate('window.__lab.go(%d)' % (len(labdata['levels']) - 1)); pg.wait_for_timeout(30)   # off level 1, so the reload offers Start over
@@ -509,8 +628,31 @@ def browser_job(job, wrapped_path, out_dir, labdata):
                         pg.click('#startover'); pg.wait_for_timeout(20); pg.click('#startover'); pg.wait_for_timeout(60)
                         st = pg.evaluate('window.__lab.S')
                         if any(v.get('result') or v.get('skipped') or v.get('ans') for v in (st.get('checks') or {}).values()): fail('[quick check] Start over does not reset the quick checks')
-                        if ks[0] == 0 and st['view'] != 'check': fail('[quick check] after Start over, level 1 does not open on its quick check')
+                        if labdata.get('plan'):
+                            if st['view'] != 'plan': fail('[quick check] after Start over, the page does not open on the plan again')
+                        elif ks[0] == 0 and st['view'] != 'check': fail('[quick check] after Start over, level 1 does not open on its quick check')
                     else: warn('[quick check] no Start over link after a reload, so its reset of the checks was not tested')
+                    ctx.close()
+                # the reading docked beside the questions on a wide screen
+                rl = next((i for i, l in enumerate(labdata['levels']) if l.get('read') and l.get('steps')), None)
+                if rl is not None:
+                    ctx = br.new_context(viewport={'width': 1500, 'height': 900})
+                    pg = ctx.new_page(); pg.goto(wrapped.as_uri()); pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(80)
+                    pg.evaluate(f'window.__lab.go({rl}); window.__lab.S.view="step"; window.__lab.S.st=0; window.__lab.render()'); pg.wait_for_timeout(40)
+                    if not pg.query_selector('#readbtn'): fail('[wide] no "Open the reading" button')
+                    else:
+                        pg.click('#readbtn'); pg.wait_for_timeout(60)
+                        if not pg.query_selector('.app.docked') or not pg.is_visible('#reader .read'): fail('[wide] at 1500px the reading does not open beside the questions')
+                        if pg.query_selector('.drawer'): fail('[wide] at 1500px the reading opens over the questions instead of beside them')
+                        ww = pg.evaluate("document.getElementById('work').getBoundingClientRect().width")
+                        if ww < 480: fail(f'[wide] with the reading open the questions get only {ww:.0f}px')
+                        w = pg.evaluate('[document.documentElement.scrollWidth, document.documentElement.clientWidth]')
+                        if w[0] > w[1] + 1: fail('[wide] horizontal scroll with the reading docked')
+                        pg.screenshot(path=str(out / 'wide-docked.png'))
+                        pg.reload(); pg.wait_for_timeout(80)
+                        if not pg.query_selector('.app.docked'): fail('[wide] the open reading is not remembered after a reload')
+                        pg.keyboard.press('r'); pg.wait_for_timeout(40)
+                        if pg.query_selector('.app.docked'): fail('[wide] R does not close the docked reading')
                     ctx.close()
                 # celebrations switched off
                 ctx = br.new_context(viewport={'width': 1280, 'height': 900})
@@ -650,12 +792,42 @@ def content_checks(lab, page_src):
                 key.append(f"\n### Quick check {q.get('id','')} [{q.get('src','')}]\n{q.get('q','')}\n" + ''.join(f"- {'**' if i == q.get('a') else ''}{o}{'**' if i == q.get('a') else ''}\n" for i, o in enumerate(q.get('o') or [])) + f"Why: {q.get('why','')}\n")
         if not lv.get('rule'): fail(f'L{li+1}: no rule for the cleared card')
         L = lv.get('learn')
-        if not L: fail(f'L{li+1}: no Learn card (idea + worked example before the questions)')
+        RD = lv.get('read')
+        wc = lambda x: len(strip(x).split())
+        if RD and lv.get('type') != 'quiz':
+            # 2.0: the Read half, the explanation-first reference section for this topic
+            if L: warn(f'L{li+1}: has both read and learn; the reading takes the Learn card\'s place, so drop learn (or fold its worked example into a section)')
+            if not RD.get('title'): fail(f'L{li+1}: read has no title')
+            if not RD.get('idea') or wc(RD['idea']) > 40: fail(f'L{li+1}: read needs an idea of one complete sentence, 40 words max')
+            secs = RD.get('sections') or []
+            if not 1 <= len(secs) <= 8: fail(f'L{li+1}: read has {len(secs)} sections (want 1 to 8; split a bigger topic into levels)')
+            total = wc(RD.get('idea', '')) + wc(RD.get('short', ''))
+            for k, x in enumerate(secs):
+                w = f'L{li+1} read section {k+1}'
+                if not x.get('h') or not strip(x.get('html', '')): fail(f'{w}: needs a heading (h) and a body (html)')
+                n_w = wc(re.sub(r'<div class="codeish".*?</div>', ' ', x.get('html', ''), flags=re.S))
+                total += n_w
+                if n_w > 380: warn(f'{w}: {n_w} words; a section that long hides the point. Split it, or move detail into a folded short version')
+                for para in re.findall(r'<p>(.*?)</p>', x.get('html', ''), flags=re.S): style_check(w, para)
+                position_check(w, x.get('html', ''))
+            if total > 1600: warn(f'L{li+1}: the reading is {total} words; scale it to what the topic is worth on the exam (set points, and give a short version)')
+            if not re.search(r'class="(context dark|dia|tbox|rel|codeish|pin|legend)', ''.join(x.get('html', '') for x in secs)):
+                warn(f'L{li+1}: the reading has no diagram, table or code; show the whole thing the questions are about at least once')
+            if not RD.get('boxes'): warn(f'L{li+1}: the reading has no Rule / Trap / Why boxes')
+            else:
+                for k_ in ('rule', 'trap', 'why'):
+                    if RD['boxes'].get(k_): style_check(f'L{li+1} read {k_}', RD['boxes'][k_])
+            sheet = RD.get('sheet') or []
+            if not sheet: warn(f'L{li+1}: the reading has no cheat sheet lines (read.sheet); every topic should end with what goes on the sheet')
+            for x in sheet:
+                if wc(x) > 25: warn(f'L{li+1}: cheat sheet line is {wc(x)} words (keep under 25): {x[:50]}')
+            if RD.get('short') and not (lv.get('points') or RD.get('points')): warn(f'L{li+1}: has a short version but no points; say what the topic is worth so the student knows why it is short')
+            key.append(f"Read: {strip(RD.get('idea',''))}\n" + ''.join(f"  {k+1}. {x.get('h','')}: {strip(x.get('html',''))[:400]}\n" for k, x in enumerate(secs)) + (f"  Rule: {RD['boxes'].get('rule','')} | Trap: {RD['boxes'].get('trap','')} | Why: {RD['boxes'].get('why','')}\n" if RD.get('boxes') else '') + ''.join(f"  Sheet: {x}\n" for x in sheet))
+        elif not L: fail(f'L{li+1}: no reading (read) or Learn card (learn) before the questions')
         else:
             for k in (('idea',) if lv.get('type') == 'quiz' else ('idea', 'example')):
                 if len(strip(L.get(k, ''))) < 15: fail(f'L{li+1}: Learn card has no {k}')
             if not L.get('go'): fail(f'L{li+1}: Learn card button has no label (go)')
-            wc = lambda x: len(strip(x).split())
             if wc(L.get('idea', '')) > 40: fail(f"L{li+1}: Learn idea is {wc(L['idea'])} words (40 words max; one complete sentence)")
             steps = L.get('steps') or []
             if not 1 <= len(steps) <= 3: fail(f'L{li+1}: Learn card has {len(steps)} worked-example steps (want 1 to 3)')
@@ -745,6 +917,31 @@ def content_checks(lab, page_src):
                 key.append(f"- model: {strip(st['model'])}\n")
                 for x in st['claims'] + st['sowhat'] + st['evidence']:
                     if len(strip(x.get('why', ''))) < 12: fail(f"{st['id']}: explanation too thin: {x.get('t','')[:40]}")
+            if st['type'] == 'trace':
+                fr = st.get('frames') or []
+                if len(fr) < 2: fail(f"{st['id']}: a step-through needs at least 2 changes")
+                if not any(f.get('ask') for f in fr): warn(f"{st['id']}: a step-through with no prediction; ask one at the moment that decides the answer")
+                for k, f in enumerate(fr):
+                    w = f"{st['id']} change {k+1}"
+                    if not strip(f.get('show', '')): fail(f'{w}: no show (the whole state after this change)')
+                    if not f.get('say'): fail(f'{w}: no say (a sentence saying what changed and why)')
+                    else: style_check(w, f['say'])
+                    key.append(f"- change {k+1}: {f.get('say','')}\n")
+                    q = f.get('ask')
+                    if q:
+                        if not (isinstance(q.get('a'), int) and 0 <= q['a'] < len(q.get('o') or [])): fail(f'{w}: prediction answer index out of range')
+                        if len(strip(q.get('why', '')).split()) < 10: fail(f'{w}: prediction explanation too thin; say why that is what happens')
+                        else: style_check(w, q['why'])
+                        giveaway_check(w, q.get('q', ''), q.get('o') or [], [q.get('a')], LONG)
+                        position_check(w, q.get('q', '') + ' ' + q.get('why', ''))
+                        key.append(f"  - predict: {q.get('q','')} " + ' / '.join(('**' + o + '**') if i == q.get('a') else o for i, o in enumerate(q.get('o') or [])) + f" ({q.get('why','')})\n")
+                        cold.append(f"\n## L{li+1} {st['id']} change {k+1} (prediction)\nON SCREEN:\n{screen_text(fr[k-1]['show'] if k else st.get('start',''))}\nASK: {q.get('q','')}\n" + ''.join(f"- {o}\n" for o in q.get('o') or []))
+            if st['type'] == 'write':
+                rb = st.get('rubric') or []
+                if not st.get('model'): fail(f"{st['id']}: no model answer")
+                if not 2 <= len(rb) <= 10: fail(f"{st['id']}: rubric has {len(rb)} lines (want 2 to 10: one per thing a full answer needs)")
+                for x in rb: style_check(f"{st['id']} rubric", x)
+                key.append(f"- model:\n```\n{st.get('model','')}\n```\n" + ''.join(f"- rubric: {x}\n" for x in rb))
             if st['type'] == 'sandbox':
                 key.append('- playground (free play, not graded). Switches: ' + ('; '.join(f"{c['label']}: {' / '.join(c['opts'])}" for c in st.get('controls') or []) or 'none') + '\n- statements: ' + ' | '.join(a_.get('label', '') for a_ in st.get('actions') or []) + '\n- every switch setting and statement, run in order, is in sandbox-runs.md: audit it against the real system\n')
                 tables = ' '.join(f"{k}({', '.join(v['cols'])})" for k, v in (st.get('start') or {}).items())
@@ -767,6 +964,10 @@ def content_checks(lab, page_src):
             if re.search(r'\b(this diagram|this design|the diagram)\b', q['q'], re.I) and not q.get('ctx'):
                 fail(f"{q['id']}: refers to a diagram but has no ctx")
             key.append(f"\n### {q['id']} [{q.get('src','')}] (level {q['lv']+1})\n{q['q']}\n" + ''.join(f"- {'**' if i == q['a'] else ''}{o}{'**' if i == q['a'] else ''}\n" for i, o in enumerate(q['o'])) + f"Why: {q['why']}\n")
+    if lab.get('plan') and not (lab['plan'].get('items') or []): fail('LAB.plan has no items')
+    for h_ in lab.get('habits') or []: style_check('LAB.habits', h_)
+    n_sbx = sum(1 for l in lab['levels'] for s_ in l.get('steps', []) if s_['type'] == 'sandbox')
+    if n_sbx and any(l.get('read') for l in lab['levels']): warn(f'{n_sbx} free-play sandbox step(s) in a 2.0 lab; a guided step-through (trace) teaches the same mechanism without asking the student to invent the experiment')
     if no_check:
         warn(f"level{'s' if len(no_check) > 1 else ''} {', '.join(map(str, no_check))} {'have' if len(no_check) > 1 else 'has'} no quick check: add 1 to 3 check questions so a student who already knows it can skip ahead, or set check:[] on a level that only practices the quiz format")
     if len(LONG) >= 8:
