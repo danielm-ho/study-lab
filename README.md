@@ -1,19 +1,23 @@
 # Study Lab
 
-A Claude skill that turns your course materials into an interactive study page for an upcoming quiz or exam. You get one self-contained HTML file: short lessons, practice with instant feedback, a playground where wrong answers visibly break, and a graded final quiz.
+A Claude skill that turns your course materials into an interactive study page for an upcoming quiz or exam. You get one self-contained HTML file: a reading for each topic that sits beside its practice, guided step-throughs, write-it-on-paper steps you grade yourself, and a graded final quiz.
 
 <p>
-  <img src="docs/desktop.png" alt="A practice step on desktop: a diagram in the side panel, three answer choices, and a table showing why the chosen answer breaks" width="68%">
-  <img src="docs/phone.png" alt="The same lab on a phone in dark mode, with the diagram pinned at the top" width="28%">
+  <img src="docs/desktop.png" alt="A practice question on desktop, with the topic's reading open beside it: numbered sections, the course's example tables, and a broken cell that needs two values" width="68%">
+  <img src="docs/phone.png" alt="The same lab on a phone in dark mode, stepping through a conversion one change at a time and asking for a prediction" width="28%">
 </p>
 
 ## What the page does
 
+- **Starts with a plan.** What to do, in what order, and for how long, so you never have to work out which part comes next.
+- **Explains first, and keeps the explanation in reach.** Each topic has a reading: numbered sections in plain sentences, the course's own example, the whole query or class at once, and Rule / Trap / Why boxes. During the questions it opens beside them on a wide screen (or over them on a phone), and closing it puts you back on the same question.
+- **Shows the whole, then the part.** A question about one line of a query shows the whole query with that line marked.
+- **Steps through mechanisms one change at a time.** A fixed script from the course, one change per press, and a prediction before each change that decides the answer.
+- **Makes you write.** Topics the exam makes you write end with a write-on-paper step: you write, see the model, and tick a checklist that includes your own usual mistakes.
+- **Builds your cheat sheet as you go.** Every reading ends with the lines worth copying onto your sheet, and one button gathers them all.
 - **Lets you skip what you know.** Each level starts with a one- or two-question quick check. Get them right and say you're sure, and you can skip the level; miss one or guess, and the level teaches it. The check never counts against your streak.
-- **Teaches before it asks.** Each level opens with a Learn card: a one-sentence idea, a short plain-language explanation of what it is and why it works, a worked example on a fresh case, and up to three steps revealed one at a time. Everything is written in full sentences, not shorthand.
 - **Shows rules breaking.** Choices build real output, and the wrong one breaks in plain sight (say, a cell that needs two values).
-- **Has a playground.** Where the material has a mechanism (triggers, SQL updates, algorithms), you run the course's real statements against its own tables, flip switches to the mistakes students make, and watch the tables change, with a sentence explaining each step. Every playground run is checked against the real system.
-- **Gives specific feedback.** Every verdict quotes the fact that decides it, and hints say exactly where to look.
+- **Gives specific feedback.** Every verdict quotes the fact that decides it, and hints say exactly where to look. An "Ask about this" button copies any screen, with your answer, to paste into a chat.
 - **Keeps context on screen.** The diagram or table a question depends on stays in a side panel, and stays pinned at the top on a phone.
 - **No giveaways.** Every answer position is shuffled into a fixed random order (choices, sort items, columns, code pieces), and the options are written so a guess by length, detail or wording doesn't find the right one.
 - **Ends with a real quiz.** Pick an answer, then say whether you're sure or guessing. Misses and lucky guesses go to a review pile you can redo.
@@ -118,7 +122,7 @@ The full check needs Python 3.8 or newer with [Playwright](https://playwright.de
 
 - **Your own course:** see "Make it yours" above. Most customizing happens just by attaching your materials and saying what you need.
 - **New subject by hand:** write a content block (`python3 scripts/build.py --extract assets/template.html content.js` gives you the example's to start from), then build the page with `python3 scripts/build.py content.js lab.html --title "My Lab"`. `references/format.md` documents every field, and has a section on non-database labs (code, case studies).
-- **New question types:** the page has eight (info, choice, sort, column builder, fill-in-the-pieces code, compare-the-cases grid, claim/evidence/so-what, and the playground sandbox). `references/format.md` explains how to add one, and the checker refuses a type it can't test.
+- **New question types:** the page has ten (info, choice, sort, column builder, fill-in-the-pieces code, compare-the-cases grid, claim/evidence/so-what, guided step-through, write on paper, and the free-play sandbox). `references/format.md` explains how to add one, and the checker refuses a type it can't test.
 - **Look and feel:** colors are CSS variables at the top of the template, with separate light and dark sets.
 
 ## Good to know
@@ -136,17 +140,20 @@ From the folder that contains `study-lab/`:
 zip -r study-lab.zip study-lab -x "study-lab/.git/*" "study-lab/.github/*" "*/__pycache__/*" "study-lab/gate/*"
 ```
 
-Then attach `study-lab.zip` to a new GitHub Release. Or let CI do it: push a tag like `v1.9.1` (or publish a Release on GitHub with a new tag), and the workflow in `.github/workflows/release.yml` runs the full gate, builds the ZIP and publishes it on the release.
+Then attach `study-lab.zip` to a new GitHub Release. Or let CI do it: push a tag like `v2.0.0` (or publish a Release on GitHub with a new tag), and the workflow in `.github/workflows/release.yml` runs the full gate, builds the ZIP and publishes it on the release.
 
-## What's next
+## What's new in 2.0
 
-Version 1.9.1 is the first public release. A review of how the labs were used through the fall 2026 finals found they work best as practice after you understand the material, not as the first thing you read. Version 2.0 is planned around that:
+Version 1.9.1 was the first public release. A review of how the labs were used through the fall 2026 finals found they worked best as practice after you understand the material, and worst as the first thing you read; explanation-first reference sheets taught new material better. Version 2.0 is built around that:
 
-- The explanation (a full reference section) and the practice sit on one page, side by side, so the full picture is never more than a tap away.
-- Every question about code or a query shows the whole thing, with the part being asked about marked.
-- Guided step-throughs, one change per press with a prediction at the deciding moments, replace free-play playgrounds.
-- Each topic you'll have to write on an exam ends with a write-it-on-paper step and a checklist to grade yourself.
-- A new look, chosen from five design directions.
+- **The reading and the practice on one page.** Each topic has a Read half (the explanation-first reference section) and a Practice half, and the reading is one tap away from every question.
+- **The whole, then the part.** Questions about code or a query show the whole thing with the part being asked about marked.
+- **Guided step-throughs replace free-play playgrounds.** One change per press, with a prediction at the moments that decide the answer. (Free play still works for labs that want it.)
+- **Write-it-on-paper steps** with a checklist to grade yourself, including your own recurring mistakes.
+- **Depth scaled to points**, a **plan** on top, **cheat sheet lines** gathered in one list, and an **Ask about this** button on every screen.
+- The quality checker tests all of it, including the reading beside the questions on a wide screen. Labs built on 1.x run on 2.0 unchanged.
+
+Still to come: a new look, chosen from five design directions.
 
 ## License
 

@@ -15,19 +15,25 @@ const LAB = { course:'DB 101', quiz:'Quiz 3', name:'Model Lab', mark:'3', levels
 ```
 `mark` is the 1 or 2 characters in the brand tile. Every `src` on a step or question is a key of `SRC`.
 
+`plan` (2.0): `{ title?, note?, items:[{ t, min }] }`. The page opens on it once (and again after Start over); the rail's "The plan" button reopens it. Four to six items in study order, minutes matching the levels.
+
+`habits` (2.0): the student's recurring mistakes, as plain sentences ("Copying the key from the many end, so one cell needs a list of values."). Every `write` step shows them as a second checklist ("tick each one you avoided"). Take them from their graded work or what the course flags; leave the list out when there is nothing on record.
+
 `notice` (optional): one plain-text sentence shown on every screen under the heading "Not checked against your course materials." Set it whenever the answer key hasn't been audited against the course's own sources, for any reason, saying what it was built from and what to check it against ("Built from general PostgreSQL knowledge before the Oct 27 class; check it against those slides."). Remove it once the audit is done. The gate warns when every source tag is your own work and no notice is set.
 
 ## Level
 
 ```js
-{ id, short, title, minutes, rule, check, learn, panel, steps:[...] }
+{ id, short, title, minutes, points, rule, check, read, panel, steps:[...] }
 ```
+- `points` (2.0): what the topic is worth on the exam, as a short phrase ("About 12 of 50 points"). Shown on the reading and the level tile. Say when it's your estimate.
+- `read` (2.0): the Read half. See "Readings" below. A level has `read` or `learn`, not both; the quiz level keeps `learn`.
 - `short`: tile label; `minutes`: estimated time (the page shows it; add them up against the student's time).
 - `rule`: the one line kept on the Level cleared card and in "Rules so far."
 - `context` (optional): the question box shared by every step in the level that doesn't set its own `context` (a step's own, even `''`, wins). Use it when several questions use the same diagram or tables; it is shown in full on each of them.
 - `panel`: HTML for the Keep in view panel (dark): reference only, such as a template or a notation key. Never put a fact a question depends on here; that goes in the question's `context`. A step's own `panel` overrides it.
 - `check`: the quick check, 1 to 3 questions shown before the Learn card, in the quiz question shape without `lv`: `{ id, ctx?, q, o:[...], a, why, src }`. A student who gets every one right and taps Sure may skip the level: it is marked cleared, its rule goes into Rules so far, and its tile gets a striped mark. Anything else (a miss, a guess, or "New to this? Go to the lesson") opens the Learn card. The check runs once per level, never changes the streak or the review pile, and its options are shuffled like quiz options. See "Quick checks" below for what to ask. Set `check:[]` on a level with nothing to test out of (practice in the quiz's format); the gate warns about any teaching level with no `check` at all. The quiz level never has one.
-- `learn`: `{ title, go, idea, explain, example, steps }`
+- `learn` (1.x labs, and the quiz level): `{ title, go, idea, explain, example, steps }`
   - `title`: wrap the key phrase in `**`. `go`: the start button ("Try 6 lines").
   - `idea`: one complete plain-text sentence (40 words max).
   - `explain`: an array of 1 to 3 plain-text paragraphs (or one string), 60 to 170 words in all, shown under the idea. It teaches: what the idea is, why it works, and how to use it, with every term defined the first time. `**phrase**` makes a term bold. Required on every level except the quiz.
@@ -35,6 +41,24 @@ const LAB = { course:'DB 101', quiz:'Quiz 3', name:'Model Lab', mark:'3', levels
   - `steps`: 1 to 3 plain-text sentences (30 words max each), revealed one at a time, each a complete sentence. The idea, explain and steps together stay under 260 words.
 
 The final quiz level adds `type:'quiz'`, `questions`, `checklist` (quiz-day reminders), and its own `panel` (default `QUIZRULES`; the example uses `QUIZRULES+BASICS`).
+
+## Readings
+
+```js
+read:{ title, go, idea, short?, sections:[{ h, html }], boxes:{ rule, trap, why }, sheet:[lines] }
+```
+- `title` with a `**` highlight, and `go`, the start button ("Try 6 lines"), as for `learn`.
+- `idea`: one complete plain-text sentence, 40 words max.
+- `sections`: 1 to 8 numbered sections, each a heading `h` (plain text) and a body `html`. Explain what the idea is, why it works and how to use it, in plain full sentences, with every term defined where it first appears. Work through the course's own example, and show the whole code, query or set of tables at least once (`darkbox(...)`, `tbl(...)`, `rel(...)`, `whole(...)`). Keep each section under about 380 words; the gate warns above that, and above 1600 words for the whole reading.
+- `boxes`: the Rule (what to do), Trap (the mistake students make) and Why (the reason the rule works), each one plain sentence.
+- `sheet`: 2 to 5 lines for the student's own cheat sheet, each under 25 words. Start a line with `!!` to mark it as one not to leave off. Write them so they make sense cold, months later.
+- `short` (optional): HTML, about three sentences, for a topic worth a point or two. It shows first, with the full reading folded below "The full version". Set `points` with it.
+
+The reading opens when a student misses the quick check (or skips it), and during the questions an "Open the reading" button (or the R key) shows it again: beside the questions on screens 1400px and wider, over them on smaller ones. Closing it returns to the same question. A student who passes the quick check and chooses to practice goes straight to the questions.
+
+Helpers for readings and questions:
+- `whole(text, marks, cap?)`: the whole code or query, with the part in question marked. `marks` is a list of strings (the first match of each is marked) or `{lines:[3,4]}`. Pass `cap:false` to drop the caption. Use it in every question about a piece of something bigger.
+- `rtw({rule, trap, why})`: the Rule / Trap / Why boxes, if you want them inside a section rather than at the end.
 
 ## Steps
 
@@ -84,7 +108,18 @@ Shuffling hides where the answer sits; these rules hide which one it is. A stude
 
 The gate warns per question when the right answer is much longer than every wrong one, is the only one with a sub-line, or repeats the question's words that no wrong option uses. It fails the page when the right answer is the longest, or the shortest, option in more than half the questions with three or more options (warning above 40 percent).
 
-**sandbox** (the playground, free play, not graded): `{ start, controls?, code?, actions, goal?, tries? }`
+**trace** (the guided step-through, 2.0): `{ start?, frames:[{ show, say, ask? }] }`
+- `frames`: the course's own script, one change per frame. `show` is HTML for the whole state after the change, with what changed marked (a tinted row, `class="new"` in a `.rels` list, a struck-through `class="gone"`, a `{cls:'new'}` table cell, or `whole(...)` with the running line marked). `say` is one or two plain sentences: what changed and why.
+- `ask` (on the two or three frames that decide the answer): `{ q, o:[...], a, why }`. The frame first shows the state before the change (the previous frame's `show`, or `start` for the first frame) and asks; the change appears after the pick, with a verdict. A right prediction adds to the streak; a wrong one never resets it. Options are shuffled. `why` explains why that is what happens (10 words or more).
+- Put what every frame needs (the diagram, the code) in the step's `context`; the gate checks the cold read of each prediction like any question.
+- Run the real code or statements to confirm every frame.
+
+**write** (write on paper, then self-grade, 2.0): `{ ask?, model, rubric:[...], note?, habits? }`
+- The student writes on paper (or types in the optional box), then taps "Show the model and grade mine". `model` is plain text (indentation kept). `rubric` is 2 to 10 sentences, one per thing a full answer needs, phrased so the student can tick it or not ("Reviews has rid as its primary key, with member_id and tid as foreign keys."). `LAB.habits` shows under it unless `habits:false`.
+- Ticking every rubric line adds one to the streak, once. Next opens after the reveal.
+- Run the model for real (SQL on the course's database engine, code through a compiler or interpreter).
+
+**sandbox** (free play, not graded; in 2.0 labs prefer `trace`): `{ start, controls?, code?, actions, goal?, tries? }`
 - `start`: the course's own tables, `{ Departments:{ cols:['*dname','count'], rows:[['HR',0],['Sales',0]] }, ... }`. Column syntax as in `tbl`.
 - `controls`: up to three switches, `{ id, label, opts:[...], start }`, each offering the right version and the wrong versions students write. The gate tries every combination, so keep the product of option counts at 24 or fewer.
 - `code: ctl => text`: the code as the switches currently set it, shown above the statements. `ctl` holds each switch's chosen option text (`ctl.remWhere === 'old.dname'`).
@@ -158,7 +193,7 @@ All seven steps, or the gate fails the page:
 6. Prove it: break the type's handler in a copy of the page; the gate must fail.
 7. If it would help other labs, keep the type and its gate branch in your copy of the template.
 
-Testing hooks: `window.__lab` exposes `S` (state), `go(level)`, `entryView(level)`, `render()`, `next()`, `skip()`, `fx(kind)`.
+Testing hooks: `window.__lab` exposes `S` (state), `go(level)`, `entryView(level)`, `render()`, `next()`, `skip()`, `fx(kind)`, `toggleRead()` and `askText()` (the text "Ask about this" copies).
 
 ## Non-database labs
 
